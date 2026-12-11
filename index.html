@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inside a Mongolian ger</title>
+<meta name="claude:search" content="A scroll-driven 3D walkthrough of a Mongolian ger (yurt) standing on the open steppe. As you scroll, the camera walks from the grassland through the south-facing door and around the inside, stopping at each part, with a light-mix panel for time of day and stove fire, and a free mode to fly anywhere with WASD and the mouse: felt cover, door, threshold, khana lattice walls, uni roof poles, toono crown, hearth and pillars, the khoimor place of honour, and the men's and women's sides. Each stop has a card explaining the part and its customs, with the Mongolian names.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600&family=Noto+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, curious guide; a host showing you around their home.
+   IDEA: a slow walk in — steppe, door, then each part of the ger in the order a guest meets it.
+   PICTURE: full-screen 3D ger on rolling steppe; sunlight falls through the toono onto the floor.
+   COLOUR and TYPE: steppe sky and felt white lead; painted-wood orange accent; khadag blue support. Rubik + Noto Sans (Cyrillic).
+   LAYOUT: fixed scene, one card per stop, dot rail on the right; cards drop to the bottom on phones. */
+:root{color-scheme:light dark;--card:light-dark(rgba(255,253,248,.9),rgba(22,20,18,.86));--ink:light-dark(#1b1a17,#f2eee6);--mute:light-dark(#5b564c,#b9b2a4);--or:#d9622b;--bl:light-dark(#1f4aa8,#8fb0ff);--line:light-dark(rgba(0,0,0,.1),rgba(255,255,255,.14))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:#cfdde6;color:var(--ink);font:16px/1.55 "Noto Sans",system-ui,sans-serif;overflow-x:clip}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+#load{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--card);padding:12px 18px;border-radius:10px;font-size:14px;color:var(--mute);z-index:3}
+main{position:relative;z-index:1}
+.sec{min-height:100vh;height:100vh;display:flex;align-items:center;padding:0 max(5vw,16px);padding-right:64px;pointer-events:none}
+.card{pointer-events:auto;max-width:400px;background:var(--card);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:14px;padding:22px 24px;box-shadow:0 10px 40px rgba(0,0,0,.18)}
+.mn{font:600 32px/1.05 Rubik,sans-serif;margin:0;color:var(--ink);text-wrap:balance}
+.lat{color:var(--or);font:500 15px Rubik,sans-serif;margin:6px 0 12px}
+h1{font:600 clamp(34px,6vw,52px)/1.05 Rubik,sans-serif;margin:0 0 12px;text-wrap:balance}
+.card p{margin:0 0 10px}
+.card ul{margin:8px 0 0;padding:0;list-style:none;border-top:1px solid var(--line)}
+.card li{padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.card li b{color:var(--bl);font-weight:600}
+.hint{color:var(--mute);font-size:14px;margin-top:14px}
+.note{color:var(--mute);font-size:13px;margin-top:12px}
+#dots{position:fixed;right:14px;top:50%;transform:translateY(-50%);z-index:2;display:flex;flex-direction:column;gap:2px}
+#dots button{width:44px;height:30px;border:0;background:none;cursor:pointer;display:grid;place-items:center;padding:0}
+#dots button::before{content:"";width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.65);box-shadow:0 0 0 1.5px rgba(0,0,0,.25);transition:transform .2s,background .2s}
+#dots button.on::before{background:var(--or);transform:scale(1.45)}
+#dots button:focus-visible{outline:2px solid var(--or);border-radius:6px}
+#mix{position:fixed;right:64px;bottom:16px;z-index:2;width:250px;background:var(--card);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:12px;padding:6px 14px 12px;box-shadow:0 8px 30px rgba(0,0,0,.18);font-size:14px}
+#mix summary{cursor:pointer;font:600 15px Rubik,sans-serif;padding:8px 0;min-height:36px;list-style-position:inside}
+#mix label{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 8px;margin-top:6px}
+#mix input[type=range]{grid-column:1/-1;width:100%;height:28px;accent-color:var(--or)}
+#mix output{color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+#mix .chk{display:flex;gap:8px;margin-top:10px}#mix .chk input{width:18px;height:18px;accent-color:var(--or)}
+#freeBtn{position:fixed;left:16px;top:16px;z-index:3;min-height:44px;padding:0 18px;border:0;border-radius:22px;background:var(--or);color:#fff;font:600 15px Rubik,sans-serif;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+#freeBtn:focus-visible,#musicBtn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#musicBtn{position:fixed;left:16px;top:70px;z-index:3;width:44px;height:44px;border:0;border-radius:50%;background:var(--card);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--ink);cursor:pointer;display:grid;place-items:center;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+#musicBtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#musicHint{position:fixed;left:68px;top:78px;z-index:3;background:var(--or);color:#fff;font:600 13px Rubik,sans-serif;padding:5px 11px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.2);pointer-events:none;opacity:0;transform:translateX(-6px);transition:opacity .3s,transform .3s}
+#musicHint.on{opacity:1;transform:none}
+@media(max-width:700px){#musicHint{left:auto;right:10px;top:112px}}
+#musicBtn .off{display:none}#musicBtn[aria-pressed=true] .off{display:block}#musicBtn[aria-pressed=true]{color:var(--mute)}
+body.free main,body.free #dots{display:none}
+body.free #c{touch-action:none;cursor:grab}body.free #c:active{cursor:grabbing}
+#freeHelp{display:none;position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:3;max-width:calc(100vw - 32px);background:var(--card);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:12px;padding:10px 16px;font-size:14px;color:var(--ink);text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.18)}
+body.free #freeHelp{display:block}
+#pad{display:none;grid-template-columns:repeat(3,52px);gap:6px;justify-content:center;margin-top:8px}
+#pad button{height:48px;border:0;border-radius:10px;background:rgba(127,127,127,.25);color:var(--ink);font:600 14px Rubik,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+#pad button:active{background:var(--or);color:#fff}
+@media(pointer:coarse){#pad{display:grid}}
+@media(max-width:700px){#freeBtn{left:auto;right:10px;top:10px}#musicBtn{left:auto;right:10px;top:62px}#freeHelp{bottom:10px;font-size:13px}#mix{top:10px;bottom:auto;left:10px;right:auto;width:min(230px,calc(100vw - 150px));padding:4px 12px 10px}
+ .sec{align-items:flex-end;padding:0 10px max(12px,env(safe-area-inset-bottom));padding-right:10px}
+ .card{max-width:none;width:100%;padding:14px 16px;border-radius:12px}
+ h1{font-size:28px;margin-bottom:8px}.mn{font-size:24px}.lat{margin:4px 0 8px;font-size:14px}
+ .card p,.card li{font-size:14.5px;line-height:1.45}.card p{margin-bottom:8px}.card li{padding:6px 0}
+ /* on phones each card shows its title and first paragraph; the rest opens with "More" so the scene stays visible */
+ .card:not(.open) :is(p:nth-of-type(n+2),ul,.note){display:none}
+ .card .more{display:inline-flex}
+ #dots{right:2px}#dots button{width:28px;height:24px}
+ .sec .card{margin-right:24px}
+}
+/* "More" toggle for cards, shown on phones only */
+.more{display:none;align-items:center;gap:4px;min-height:36px;margin-top:2px;padding:0 12px;border:0;border-radius:18px;background:color-mix(in srgb,var(--or) 14%,transparent);color:var(--or);font:600 14px Rubik,sans-serif;cursor:pointer}
+.more:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+#pins{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.pin{position:absolute;left:0;top:0;display:flex;align-items:center;gap:6px;transition:opacity .25s;will-change:transform}
+.pin i{flex:none;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:var(--or);border:2.5px solid #fff;box-shadow:0 0 0 1.5px rgba(0,0,0,.35),0 0 0 0 rgba(217,98,43,.6);animation:ping 1.8s ease-out infinite;transition:transform .15s}
+.pin span{margin-top:-8px;background:var(--card);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:var(--ink);font:600 13px/1.2 Rubik,"Noto Sans",sans-serif;padding:4px 9px;border-radius:999px;box-shadow:0 3px 12px rgba(0,0,0,.25);white-space:nowrap}
+.pin span:empty{display:none}
+.pin.l{flex-direction:row-reverse}.pin.l i{margin:-8px -8px 0 0}
+.pin.hot i{transform:scale(1.4)}.pin.hot span{background:var(--or);color:#fff}
+@keyframes ping{70%{box-shadow:0 0 0 1.5px rgba(0,0,0,.35),0 0 0 14px rgba(217,98,43,0)}100%{box-shadow:0 0 0 1.5px rgba(0,0,0,.35),0 0 0 0 rgba(217,98,43,0)}}
+@media(prefers-reduced-motion:reduce){.pin i{animation:none}}
+body.free #pins{display:none}
+.card [data-pin]{font-style:normal;color:inherit;background:color-mix(in srgb,var(--or) 16%,transparent);border-bottom:2px solid var(--or);border-radius:3px;padding:0 2px;cursor:default;transition:background .15s}
+.card b[data-pin]{color:var(--bl)}
+.card [data-pin].hot{background:color-mix(in srgb,var(--or) 38%,transparent)}
+.card .key{color:var(--mute);font-size:13px;margin:12px 0 0;display:flex;align-items:center;gap:8px}
+.card .key::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:var(--or);box-shadow:0 0 0 2px #fff,0 0 0 3px rgba(0,0,0,.25)}
+@media(max-width:700px){.pin span{font-size:12px;padding:3px 7px}}
+@media(max-height:560px){.card li{display:none}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/examples/jsm/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="c" aria-label="3D view of a Mongolian ger"></canvas>
+<div id="load">Loading the 3D scene…</div>
+<div id="pins" aria-hidden="true"></div>
+<nav id="dots" aria-label="Stops"></nav>
+<button type="button" id="freeBtn" aria-pressed="false">Free mode</button>
+<audio id="music" src="audio/music.mp3" loop preload="auto"></audio>
+<button type="button" id="musicBtn" aria-pressed="false" aria-label="Mute music" title="Mute music (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14V4.6c0-1.7 1.2-2.8 2.8-2.8l2.7 1.7-.9 1.5-2.1-.6"/><path d="M13.3 2.3l-.5-1.3"/><path d="M9.8 6.6h4.4M9.8 8.8h4.4"/><path d="M8 14h8l1.2 8H6.8z"/><path d="M11 15.5v5M13 15.5v5" stroke-width="1.2"/><path d="M10.2 18.2h3.6" stroke-width="1.4"/><path class="off" d="M3.5 3.5l17 17" stroke-width="2.4"/></svg></button>
+<div id="musicHint" aria-hidden="true">Tap anywhere for music</div>
+<script>
+// background music starts when the visitor starts scrolling. Some browsers do not count a mouse-wheel scroll as permission to play sound;
+// there it starts on the first click, tap or key press instead, and a small hint says so
+{const a=document.getElementById('music'),b=document.getElementById('musicBtn');const store={get(){try{return localStorage.getItem('gerMusicMuted')}catch{return null}},set(v){try{localStorage.setItem('gerMusicMuted',v)}catch{}}};let muted=store.get()==='1',fade=0;a.volume=0;
+ const show=()=>{b.setAttribute('aria-pressed',muted);const t=muted?'Play music':'Mute music';b.setAttribute('aria-label',t);b.title=t+' (M)'};
+ const fadeTo=(v,done)=>{cancelAnimationFrame(fade);const s=a.volume,t0=performance.now();const st=n=>{const k=Math.min(1,(n-t0)/800);a.volume=s+(v-s)*k;if(k<1)fade=requestAnimationFrame(st);else if(done)done()};fade=requestAnimationFrame(st)};
+ const hint=document.getElementById('musicHint'),setHint=on=>hint.classList.toggle('on',on);
+ const play=ask=>{if(muted)return;a.play().then(()=>{setHint(false);fadeTo(.45)}).catch(()=>{if(ask)setHint(true)})};
+ const set=m=>{muted=m;store.set(m?'1':'0');show();if(m){setHint(false);fadeTo(0,()=>a.pause())}else play()};
+ b.addEventListener('click',e=>{e.stopPropagation();set(!muted)});
+ addEventListener('keydown',e=>{if(e.code==='KeyM'&&!e.metaKey&&!e.ctrlKey&&!(e.target.closest&&e.target.closest('input')))set(!muted)});
+ const first=()=>{removeEventListener('pointerdown',first,true);removeEventListener('keydown',first,true);if(a.paused)play()};
+ addEventListener('pointerdown',first,true);addEventListener('keydown',first,true);
+ const onScroll=()=>{if(scrollY<8)return;removeEventListener('scroll',onScroll);if(a.paused)play(true)};addEventListener('scroll',onScroll,{passive:true});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)a.pause();else if(!muted&&a.currentTime>0)a.play().catch(()=>{})});
+ show()}
+</script>
+<div id="freeHelp"><b>Free mode</b> · WASD or arrows to move · drag to look · Q / E down and up · Shift to go faster · M music · Esc to leave
+ <div id="pad" aria-label="Move"><button type="button" data-k="u">Up</button><button type="button" data-k="f">▲</button><button type="button" data-k="d">Down</button><button type="button" data-k="l">◀</button><button type="button" data-k="b">▼</button><button type="button" data-k="r">▶</button></div></div>
+<details id="mix" open><summary>Light mix</summary>
+ <label><span>Time of day</span><output id="todv"></output><input type="range" id="tod" min="0" max="24" step="0.25" value="13.5"></label>
+ <label><span>Stove fire</span><output id="firev"></output><input type="range" id="fire" min="0" max="1" step="0.05" value="0.7"></label>
+</details>
+<main>
+<section class="sec" data-name="Steppe"><div class="card">
+ <h1>Inside a Mongolian ger</h1>
+ <p>A <i data-pin="ger">ger (гэр)</i> is the round, portable felt home of Mongolian herders. Families take it down and move it with their animals several times a year, following grass and water from season to season.</p>
+ <p>Scroll to walk across the steppe, through the door, and around the inside, one part at a time.</p>
+ <p>Change the light with the panel, or press <b>Free mode</b> (or F) to fly around on your own.</p>
+ <div class="hint">Scroll ↓</div>
+</div></section>
+
+<section class="sec" data-name="Felt and cover"><div class="card">
+ <h2 class="mn">Туурга ба дээвэр</h2><div class="lat">Tuurga and deever · the felt and cover</div>
+ <p>The frame is wrapped in thick felt pressed from sheep's wool: <i data-pin="tuurga">tuurga</i> around the walls, <i data-pin="deever">deever</i> over the roof. One layer in summer, two or three in the hard winter.</p>
+ <p>Over the felt goes <i data-pin="tuurga deever">a white canvas cover (гадар бүрээс)</i> that sheds rain and reflects the summer sun.</p>
+ <ul><li><b data-pin="bus">Бүс · bus</b> — three ropes run around the wall and hold the whole cover tight against the wind.</li>
+ <li><b data-pin="khay">Хаяавч · khayaavch</b> — a skirt at the base. Rolled up in summer to let air through, sealed down in winter.</li></ul>
+ <p class="key">Highlighted words are marked in the scene.</p>
+</div></section>
+
+<section class="sec" data-name="Door"><div class="card">
+ <h2 class="mn">Хаалга</h2><div class="lat">Khaalga · the door</div>
+ <p><i data-pin="door">The door</i> always faces south, sometimes south-east: toward the sun, and away from the cold north-west wind of the steppe.</p>
+ <p>It is low and painted orange-red with endless-knot and cloud patterns. In winter a quilted felt curtain hangs in front of it as well.</p>
+ <p class="key">Highlighted words are marked in the scene.</p>
+</div></section>
+
+<section class="sec" data-name="Threshold"><div class="card">
+ <h2 class="mn">Босго</h2><div class="lat">Bosgo · the threshold</div>
+ <p>Step over <i data-pin="bosgo">the threshold</i>, never on it: standing on it is one of the oldest taboos of the ger.</p>
+ <p>Once inside, you move clockwise, the way the sun travels (наран зөв). The ger works as a map: <i data-pin="khoimor">the back</i> is for honour, <i data-pin="west">the west</i> for men, <i data-pin="east">the east</i> for women, and <i data-pin="fire">the fire</i> sits at the centre.</p>
+ <p class="key">Highlighted words are marked in the scene.</p>
+</div></section>
+
+<section class="sec" data-name="Khana"><div class="card">
+ <h2 class="mn">Хана</h2><div class="lat">Khana · the lattice walls</div>
+ <p>The wall is built from <i data-pin="khana">expanding lattice panels</i> of thin willow laths, crossed diagonally and joined with rawhide knots. For a move, each panel folds up like an accordion.</p>
+ <ul><li><b>Size</b> — a ger is named by how many khana it has. Four to six is usual for a family home; large ones have eight or more.</li>
+ <li><b>Behind the lattice</b> — <i data-pin="cloth">a wall cloth</i> and the felt layers keep the wind out.</li></ul>
+ <p class="key">Highlighted words are marked in the scene.</p>
+</div></section>
+
+<section class="sec" data-name="Uni"><div class="card">
+ <h2 class="mn">Унь</h2><div class="lat">Uni · the roof poles</div>
+ <p>Several dozen <i data-pin="uni">straight, painted poles</i> run from the top of the khana up to the crown. <i data-pin="tie">The lower end is tied to the lattice</i> with a loop of rope; <i data-pin="slot">the upper end slots into a hole in the toono</i>.</p>
+ <p>There are no nails or glue. The weight of the felt and the tension of the poles and ropes hold the frame together.</p>
+ <p class="key">Highlighted words are marked in the scene.</p>
+</div></section>
+
+<section class="sec" data-name="Toono"><div class="card">
+ <h2 class="mn">Тооно</h2><div class="lat">Toono · the crown</div>
+ <p><i data-pin="toono">The wheel at the top</i> is the most respected part of the ger, and it is often handed down from one generation to the next. It lets smoke out and light in.</p>
+ <p>As the day passes, the patch of sunlight moves across the uni, and families used it to tell the time.</p>
+ <ul><li><b data-pin="orkh">Өрх · örkh</b> — a square felt flap over the toono, opened and closed with a rope from inside to control heat, light and rain.</li></ul>
+ <p class="key">Highlighted words are marked in the scene.</p>
+</div></section>
+
+<section class="sec" data-name="Hearth"><div class="card">
+ <h2 class="mn">Гал голомт, багана</h2><div class="lat">Gal golomt and bagana · hearth and pillars</div>
+ <p>Two painted pillars, the <i data-pin="bagana">bagana</i>, hold up the toono. Between them stands <i data-pin="stove">the stove</i> on the place of the hearth, the sacred centre of the home.</p>
+ <p>It burns wood and dried dung (аргал), and <i data-pin="chimney">the chimney</i> leaves through the toono.</p>
+ <ul><li><b>Custom</b> — don't throw rubbish into the fire, step over it, or point your feet at it.</li></ul>
+ <p class="key">Highlighted words are marked in the scene.</p>
+</div></section>
+
+<section class="sec" data-name="Khoimor"><div class="card">
+ <h2 class="mn">Хоймор</h2><div class="lat">Khoimor · the place of honour</div>
+ <p><i data-pin="khoimor">The back of the ger</i>, facing the door, is the most honoured place. Elders and important guests are seated here.</p>
+ <p><i data-pin="chests">Painted chests (авдар)</i> hold <i data-pin="altar">the family altar</i>: Buddhist images, a butter lamp, family photographs and blue silk <i data-pin="khadag">khadag</i> scarves.</p>
+ <p class="key">Highlighted words are marked in the scene.</p>
+</div></section>
+
+<section class="sec" data-name="West side"><div class="card">
+ <h2 class="mn">Баруун тал</h2><div class="lat">Baruun tal · the west, men's side</div>
+ <p>On your left as you enter. <i data-pin="saddle">Saddles, bridles and herding tools</i> are kept here, and men and male guests sit on this side.</p>
+ <ul><li><b data-pin="airag">Хөхүүр · khökhüür</b> — a leather bag of airag (fermented mare's milk) near the door, stirred many times a day with a wooden churn.</li></ul>
+ <p class="key">Highlighted words are marked in the scene.</p>
+</div></section>
+
+<section class="sec" data-name="East side"><div class="card">
+ <h2 class="mn">Зүүн тал</h2><div class="lat">Züün tal · the east, women's side</div>
+ <p>On your right as you enter. This is the kitchen: <i data-pin="cupboard">a cupboard of bowls and food</i>, <i data-pin="kettle">the kettle</i>, and <i data-pin="barrel">the water barrel</i>.</p>
+ <p>Salty milk tea (сүүтэй цай) is boiled on the stove and is the first thing offered to any guest.</p>
+ <p class="key">Highlighted words are marked in the scene.</p>
+</div></section>
+
+<section class="sec" data-name="Back outside"><div class="card">
+ <h2 class="mn">Нүүдэл</h2><div class="lat">Nüüdel · the move</div>
+ <p>Because nothing is nailed or glued, a practised family can take the whole ger down in an hour or two and load it onto a cart, camels or a truck.</p>
+ <p>In 2013 UNESCO listed the traditional craftsmanship of the Mongol ger and its customs as intangible cultural heritage.</p>
+ <div class="note">The 3D model is simplified and its proportions are approximate. Customs vary by region and family.</div>
+</div></section>
+</main>
+
+<script>
+// phones: the light panel starts closed, and long cards fold behind a More button
+if(innerWidth<700)document.getElementById('mix').open=false;
+for(const c of document.querySelectorAll('.card')){if(!c.querySelector('p:nth-of-type(2),ul,.note'))continue;
+ const b=document.createElement('button');b.type='button';b.className='more';b.setAttribute('aria-expanded','false');b.textContent='More ▾';
+ b.addEventListener('click',()=>{const o=c.classList.toggle('open');b.setAttribute('aria-expanded',o);b.textContent=o?'Less ▴':'More ▾'});c.append(b)}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+{
+const canvas=document.getElementById('c'),loadEl=document.getElementById('load');
+let renderer;try{renderer=new THREE.WebGLRenderer({canvas,antialias:true})}catch(err){loadEl.textContent='This browser could not start WebGL, so the 3D scene cannot be shown. The text still works: scroll to read.';throw err}
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(55,1,0.05,5000);
+
+const R=3,WALL=1.5,TOP=2.6,TR=0.62,GAP=0.16,TAU=Math.PI*2;
+const sunDir=new THREE.Vector3(),moonDir=new THREE.Vector3();let nightBoost=1;
+
+// ---------- sky as an HDR environment map ----------
+const SW=1024,SH=512,skyData=new Float32Array(SW*SH*4);
+const skyTex=new THREE.DataTexture(skyData,SW,SH,THREE.RGBAFormat,THREE.FloatType);
+skyTex.mapping=THREE.EquirectangularReflectionMapping;skyTex.magFilter=skyTex.minFilter=THREE.LinearFilter;skyTex.generateMipmaps=false;
+// distant hills are painted into the sky, so the world stays one small patch of steppe
+const hillEl=ph=>.018+.022*(.5+.5*Math.sin(ph*3+1)*Math.cos(ph*7+.3))+.006*Math.sin(ph*23)+.003*Math.sin(ph*61);
+const SS=THREE.MathUtils.smoothstep,L=(a,b,t)=>a+(b-a)*t;
+function paintSky(){
+ const day=SS(sunDir.y,-.12,.15),glowOn=SS(sunDir.y,-.22,.02),low=1-SS(sunDir.y,.05,.45);
+ const mix=(a,b)=>[L(a[0],b[0],day),L(a[1],b[1],day),L(a[2],b[2],day)];
+ const zen=mix([.006,.01,.03],[.13,.3,.75]),hor=mix([.025,.035,.07],[.78,.84,.92]),warm=[1.25,.62,.32],far=mix([.02,.025,.025],[.36,.38,.26]),gnd=mix([.01,.012,.01],[.2,.2,.12]),hill=mix([.012,.016,.025],[.42,.5,.56]);
+ for(let j=0;j<SH;j++){const el=(j/(SH-1)-.5)*Math.PI,y=Math.sin(el),ce=Math.cos(el);
+  for(let i=0;i<SW;i++){const ph=(i/(SW-1)-.5)*TAU,x=ce*Math.cos(ph),z=ce*Math.sin(ph),k=(j*SW+i)*4;
+   if(y<0){const f=Math.min(1,-y*10);for(let c=0;c<3;c++)skyData[k+c]=far[c]*(1-f)+gnd[c]*f;skyData[k+3]=1;continue}
+   const t=Math.pow(y,.5),ds=x*sunDir.x+y*sunDir.y+z*sunDir.z,d=Math.max(0,ds),glow=Math.pow(d,6)*(.35+low*1.2)*glowOn,hz=Math.pow(1-y,4)*low*Math.pow(d,2)*glowOn;
+   for(let c=0;c<3;c++){const sky=(hor[c]*(1-t)+zen[c]*t)+warm[c]*(glow+hz)*.6;skyData[k+c]=sky}skyData[k+3]=1}}
+ skyU.hill.value.set(...hill);skyTex.needsUpdate=true}
+scene.environment=skyTex;
+// the visible sky is a dome that reads the sky texture directly. (three.js turns a background texture into a cube map once
+// and keeps it, so repainting the sky for night would never show; a dome re-reads the texture every time it changes.)
+const skyU={map:{value:skyTex},moonDir:{value:moonDir},sunDir:{value:sunDir},hill:{value:new THREE.Vector3(.42,.5,.56)},night:{value:0},moonUp:{value:0}};
+{const m=new THREE.ShaderMaterial({uniforms:skyU,side:THREE.BackSide,depthWrite:false,fog:false,
+ vertexShader:`varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
+ fragmentShader:`uniform sampler2D map;uniform vec3 moonDir,sunDir,hill;uniform float night,moonUp;varying vec3 vW;
+ float h13(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
+ float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+  return mix(mix(mix(h13(i),h13(i+vec3(1.,0.,0.)),f.x),mix(h13(i+vec3(0.,1.,0.)),h13(i+vec3(1.,1.,0.)),f.x),f.y),
+             mix(mix(h13(i+vec3(0.,0.,1.)),h13(i+vec3(1.,0.,1.)),f.x),mix(h13(i+vec3(0.,1.,1.)),h13(i+vec3(1.,1.,1.)),f.x),f.y),f.z);}
+ float fbm3(vec3 p){return .5*n3(p)+.25*n3(p*2.03)+.125*n3(p*4.01)+.0625*n3(p*8.02);}
+ // one layer of stars: at most one star per cell of a 3D grid laid over the sky; most are faint, a few bright, tinted by temperature
+ vec3 stars(vec3 d,float N,float prob,float sig,float gain){vec3 q=d*N,c=floor(q),f=fract(q);if(h13(c)<1.-prob)return vec3(0.);
+  vec3 sp=.3+.4*vec3(h13(c+1.7),h13(c+3.1),h13(c+5.3));float r=length(f-sp)/N,m=pow(h13(c+7.7),5.);
+  float b=exp(-r*r/(2.*sig*sig))*(.3+gain*m),t=h13(c+9.1);
+  return (t<.18?vec3(.68,.78,1.):t>.82?vec3(1.,.78,.58):vec3(1.,.96,.9))*b;}
+ void main(){vec3 d=normalize(vW-cameraPosition);float ph=atan(d.z,d.x),el=asin(clamp(d.y,-1.,1.));
+  vec3 col=texture2D(map,vec2(ph*.15915494+.5,el*.31830988+.5)).rgb;
+  float he=.018+.022*(.5+.5*sin(ph*3.+1.)*cos(ph*7.+.3))+.006*sin(ph*23.)+.003*sin(ph*61.);
+  // sun: a round disc, slightly darker at its rim, orange when low, with glare around it
+  float sc=dot(d,sunDir);
+  if(sc>.98&&el>-.02){float a=sqrt(max(0.,2.*(1.-sc))),r=a/.011;vec3 tint=mix(vec3(1.,.55,.3),vec3(1.,.95,.86),smoothstep(0.,.2,sunDir.y));
+   col+=tint*(exp(-a/.025)*.8+exp(-a/.006)*1.5);
+   if(r<1.)col=mix(col,tint*40.*(.55+.45*sqrt(1.-r*r)),smoothstep(1.,.9,r));}
+  if(el>he){
+   // fainter near the horizon, where starlight passes through more air
+   float ext=smoothstep(he,he+.15,el);
+   float mw=exp(-pow(dot(d,normalize(vec3(.35,.55,.76)))/.17,2.)),dust=fbm3(d*7.);
+   vec3 st=stars(d,110.,.07,.0008,10.)+stars(d,300.,.04+.08*mw,.00055,2.);
+   vec3 milky=vec3(.42,.47,.62)*.035*mw*smoothstep(.35,.8,dust)*(1.-.6*smoothstep(.55,.7,fbm3(d*23.)));
+   float moonWash=moonUp*exp(-sqrt(max(0.,2.*(1.-dot(d,moonDir))))/.5);
+   col+=(st*(1.-.6*moonWash)+milky*(1.-moonWash))*night*ext;
+   // moon: about twice its real size so it reads on screen; dark seas, bright highlands, lit from one side (waxing gibbous)
+   float cd=dot(d,moonDir);
+   if(moonUp>0.&&cd>.9){float ang=sqrt(max(0.,2.*(1.-cd)));
+    col+=vec3(.55,.62,.8)*(exp(-ang/.06)*.05+exp(-ang/.014)*.16)*night*moonUp;
+    const float R=.009;vec3 rt=normalize(cross(moonDir,vec3(0.,1.,0.))),up=cross(rt,moonDir);vec2 p=vec2(dot(d,rt),dot(d,up))/R;float r=length(p);
+    if(r<1.){float z=sqrt(1.-r*r);vec3 n=vec3(p,z);
+     float sea=smoothstep(.48,.66,fbm3(vec3(p*1.7+vec2(3.1,1.2),2.)));float crat=fbm3(vec3(p*11.,7.));
+     float alb=mix(1.,.5,sea)*(.82+.36*crat);
+     float mu0=max(0.,dot(n,normalize(vec3(.82,.18,.55))));float ls=2.*mu0/(mu0+z+.001);
+     vec3 tint=mix(vec3(1.,.74,.52),vec3(1.,.97,.92),smoothstep(0.,.2,moonDir.y));
+     col=mix(col,tint*(alb*ls*2.6+.012),smoothstep(1.,.94,r)*moonUp);}}
+  }
+  // distant hills: drawn last, over the sky, sun and moon, with an antialiased skyline; hazier toward their tops
+  float aw=fwidth(el)*1.2,hm=smoothstep(-aw,aw,he-el)*step(-.03,el);
+  col=mix(col,hill*(1.-.35*clamp(el/he,0.,1.)),hm);
+  gl_FragColor=vec4(col,1.);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+ }`});
+ const dome=new THREE.Mesh(new THREE.SphereGeometry(1500,48,24),m);dome.renderOrder=-1;dome.frustumCulled=false;scene.add(dome)}
+
+// ---------- procedural textures ----------
+const HS=(x,y)=>{const s=Math.sin(x*127.1+y*311.7)*43758.5453;return s-Math.floor(s)};
+function vn(x,y,P){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf),m=a=>((a%P)+P)%P;
+ const a=HS(m(xi),m(yi)),b=HS(m(xi+1),m(yi)),c=HS(m(xi),m(yi+1)),d=HS(m(xi+1),m(yi+1));return (a*(1-u)+b*u)*(1-v)+(c*(1-u)+d*u)*v}
+const fbm=(x,y,P)=>vn(x*P,y*P,P)*.5+vn(x*P*2,y*P*2,P*2)*.25+vn(x*P*4,y*P*4,P*4)*.125+vn(x*P*8,y*P*8,P*8)*.0625;
+function tex(w,h,draw,rep){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;t.wrapS=t.wrapT=THREE.RepeatWrapping;if(rep)t.repeat.set(rep[0],rep[1]);return t}
+// per-pixel painter: fn(u,v) returns [r,g,b] in 0..1 (v=0 at the top of the canvas)
+function pix(g,w,h,fn){const im=g.createImageData(w,h),d=im.data;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const c=fn(x/w,y/h,x,y),k=(y*w+x)*4;d[k]=c[0]*255;d[k+1]=c[1]*255;d[k+2]=c[2]*255;d[k+3]=255}g.putImageData(im,0,0)}
+function normalTex(w,h,hf,str,rep){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),im=g.createImageData(w,h),d=im.data,H=new Float32Array(w*h);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++)H[y*w+x]=hf(x/w,y/h);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const dx=(H[y*w+(x+1)%w]-H[y*w+(x-1+w)%w])*str,dy=(H[((y+1)%h)*w+x]-H[((y-1+h)%h)*w+x])*str,l=Math.hypot(dx,dy,1),k=(y*w+x)*4;d[k]=(-dx/l*.5+.5)*255;d[k+1]=(dy/l*.5+.5)*255;d[k+2]=(1/l*.5+.5)*255;d[k+3]=255}
+ g.putImageData(im,0,0);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;if(rep)t.repeat.set(rep[0],rep[1]);return t}
+function keyBand(g,x0,y0,len,s,horiz,col){g.strokeStyle=col;g.lineWidth=s*0.16;for(let i=0;i<len;i+=s){g.beginPath();const P=(a,b)=>horiz?[x0+i+a*s,y0+b*s]:[x0+b*s,y0+i+a*s];const pts=[[0,1],[0,0],[.85,0],[.85,.7],[.35,.7],[.35,.35],[.6,.35]];pts.forEach((p,k)=>{const q=P(p[0],p[1]);k?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])});g.stroke()}}
+const mix3=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+// weathered white canvas over felt: weave, stains, seams, dirt splashed up from the ground
+const CAN=[.93,.91,.85],DIRT=[.55,.47,.36];
+const wallTex=tex(1024,256,(g,w,h)=>pix(g,w,h,(u,v,x,y)=>{const n=fbm(u,v*.25,8),wv=((x%3)?0:-.025)+((y%3)?0:-.02),st=Math.max(0,fbm(u+.3,v*.25+.7,4)-.62)*.5;let c=CAN.map(q=>q*(.95+.08*(n-.5))+wv-st*.3);c=mix3(c,DIRT,Math.pow(Math.max(0,v-.6)/.4,1.6)*(.45+.4*n));if(x<4||x>w-4)c=c.map(q=>q*.86);return c}),[8,1]);
+const wallN=normalTex(512,128,(u,v)=>fbm(u,v*.25,8)+.15*fbm(u,v*.25,32),3,[8,1]);
+const roofTex=tex(2048,512,(g,w,h)=>{pix(g,w,h,(u,v,x,y)=>{const n=fbm(u,v,6),wv=((x%3)?0:-.02)+((y%3)?0:-.015),soot=Math.pow(Math.max(0,.18-v)/.18,1.5)*.45;let c=CAN.map(q=>q*(.95+.08*(n-.5))+wv);c=mix3(c,[.36,.33,.3],soot*(.6+.4*n));if(x%(w/13|0)<3)c=c.map(q=>q*.9);return c});
+ g.fillStyle='#1d4a96';g.fillRect(0,h*.78,w,h*.13);keyBand(g,0,h*.795,w,h*.1,true,'#f1ede2');g.fillStyle='#c9541f';g.fillRect(0,h*.775,w,h*.012);g.fillRect(0,h*.905,w,h*.012)},[6,1]);
+const roofN=normalTex(1024,256,(u,v)=>fbm(u,v,6)+.2*fbm(u,v,24),3,[6,1]);
+const innerTex=tex(512,512,(g,w,h)=>pix(g,w,h,(u,v,x,y)=>{const n=fbm(u,v,6),soot=Math.pow(Math.max(0,.25-v)/.25,2)*.35;return mix3([.95,.92,.86].map(q=>q*(.96+.06*(n-.5))-((x%4)?0:.02)),[.4,.36,.32],soot)}),[10,1]);
+// orange painted wood: brush streaks, a little wear showing the wood beneath
+const paintTex=tex(512,512,(g,w,h)=>pix(g,w,h,(u,v)=>{const s=fbm(u,v*.08,16),wear=fbm(u+.5,v+.5,8);let c=[.85,.36,.13].map(q=>q*(.9+.18*(s-.5)));if(wear>.7)c=mix3(c,[.55,.38,.22],Math.min(1,(wear-.7)*8));return c}));
+const woodTex=tex(512,512,(g,w,h)=>pix(g,w,h,(u,v)=>{const gr=fbm(u*.15,v,24),r=.5+.5*Math.sin((u*40+gr*6)*Math.PI);return mix3([.58,.4,.24],[.42,.28,.16],r*.6+gr*.3)}));
+const floorTex=tex(1024,1024,(g,w,h)=>pix(g,w,h,(u,v,x,y)=>{const b=Math.floor(u*14),tone=.85+.2*HS(b,3),gr=fbm(u*.2+b*.37,v,20),gap=(x%(w/14|0))<3;return gap?[.18,.12,.08]:[.62,.45,.3].map(q=>q*tone*(.88+.2*gr))}));
+const chestTex=tex(512,384,(g,w,h)=>{g.fillStyle='#1f4e9c';g.fillRect(0,0,w,h);g.strokeStyle='#e8b54a';g.lineWidth=10;g.strokeRect(18,18,w-36,h-36);const cx=w/2,cy=h/2;g.lineWidth=8;
+ for(let k=0;k<4;k++){g.save();g.translate(cx,cy);g.rotate(k*Math.PI/2);g.beginPath();g.moveTo(0,0);g.lineTo(0,-60);g.arc(18,-60,18,Math.PI,0);g.lineTo(36,-20);g.stroke();g.restore()}
+ g.beginPath();g.arc(cx,cy,26,0,TAU);g.stroke();g.fillStyle='#d6542a';for(const [x,y] of [[90,90],[w-90,90],[90,h-90],[w-90,h-90]]){g.beginPath();g.arc(x,y,30,0,Math.PI*1.5);g.lineTo(x,y);g.fill()}});
+const quiltTex=(a,b)=>tex(512,512,(g,w,h)=>{g.fillStyle=a;g.fillRect(0,0,w,h);g.fillStyle=b;for(let y=0;y<8;y++)for(let x=0;x<8;x++)if((x+y)%2){g.beginPath();g.arc(x*64+32,y*64+32,20,0,TAU);g.fill()}g.strokeStyle='rgba(255,255,255,.25)';g.lineWidth=2;for(let i=0;i<=8;i++){g.beginPath();g.moveTo(i*64,0);g.lineTo(i*64,h);g.moveTo(0,i*64);g.lineTo(w,i*64);g.stroke()}});
+const hangTex=tex(512,320,(g,w,h)=>{g.fillStyle='#8e1c24';g.fillRect(0,0,w,h);g.fillStyle='#e0b04a';g.fillRect(0,0,w,26);g.fillRect(0,h-26,w,26);keyBand(g,6,6,w-12,20,true,'#8e1c24');keyBand(g,6,h-22,w-12,20,true,'#8e1c24');g.save();g.translate(w/2,h/2);g.fillStyle='#1d3f8f';g.beginPath();g.ellipse(0,0,140,90,0,0,TAU);g.fill();g.strokeStyle='#e0b04a';g.lineWidth=6;for(let r=30;r<=120;r+=30){g.beginPath();g.ellipse(0,0,r*1.2,r*.75,0,0,TAU);g.stroke()}g.restore();for(const x of [70,w-70])for(let y=70;y<h-50;y+=60){g.beginPath();g.arc(x,y,14,0,TAU);g.stroke()}});
+const thermoTex=tex(256,256,(g,w,h)=>{g.fillStyle='#c4162a';g.fillRect(0,0,w,h);for(let i=0;i<14;i++){const x=(i*73)%w,y=(i*41)%h+20;g.fillStyle='#fff3e6';for(let k=0;k<5;k++){g.beginPath();g.ellipse(x+Math.cos(k*1.26)*12,y+Math.sin(k*1.26)*12,9,6,k*1.26,0,TAU);g.fill()}g.fillStyle='#f0b030';g.beginPath();g.arc(x,y,6,0,TAU);g.fill()}});
+const solarTex=tex(512,768,(g,w,h)=>{g.fillStyle='#c8ccd2';g.fillRect(0,0,w,h);for(let y=0;y<9;y++)for(let x=0;x<6;x++){const gr=g.createLinearGradient(0,y*84,0,y*84+80);gr.addColorStop(0,'#1b2c5c');gr.addColorStop(1,'#0e1a3d');g.fillStyle=gr;g.fillRect(8+x*83,8+y*84,79,80)}g.strokeStyle='rgba(200,210,230,.35)';for(let x=0;x<w;x+=20){g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke()}});
+const shirdegTex=tex(512,384,(g,w,h)=>{pix(g,w,h,(u,v)=>[.86,.8,.68].map(q=>q*(.92+.12*fbm(u,v,8))));g.strokeStyle='#6b4024';g.lineWidth=7;g.strokeRect(20,20,w-40,h-40);keyBand(g,34,34,w-68,26,true,'#6b4024');keyBand(g,34,h-60,w-68,26,true,'#6b4024');g.beginPath();for(let a=0;a<TAU*4;a+=.1){const r=6+a*7;g.lineTo(w/2+Math.cos(a)*r,h/2+Math.sin(a)*r*.7)}g.stroke()});
+const carpetTex=tex(1024,1024,(g,w,h)=>{g.fillStyle='#8e1c1f';g.fillRect(0,0,w,h);g.fillStyle='#1d2f63';g.fillRect(30,30,w-60,110);g.fillRect(30,h-140,w-60,110);g.fillRect(30,30,110,h-60);g.fillRect(w-140,30,110,h-60);keyBand(g,40,55,w-80,60,true,'#e0b04a');keyBand(g,40,h-115,w-80,60,true,'#e0b04a');keyBand(g,55,140,h-280,60,false,'#e0b04a');keyBand(g,w-115,140,h-280,60,false,'#e0b04a');g.save();g.translate(w/2,h/2);g.strokeStyle='#e0b04a';g.lineWidth=14;for(let r=60;r<=220;r+=80){g.beginPath();g.arc(0,0,r,0,TAU);g.stroke()}g.fillStyle='#1d2f63';for(let k=0;k<4;k++){g.rotate(Math.PI/4);g.fillRect(-70,-70,140,140)}g.strokeStyle='#e0b04a';g.lineWidth=8;for(let k=0;k<2;k++){g.rotate(Math.PI/4);g.strokeRect(-55,-55,110,110)}g.restore();g.fillStyle='rgba(255,255,255,.05)';for(let i=0;i<9000;i++)g.fillRect(Math.random()*w,Math.random()*h,2,2);g.fillStyle='rgba(0,0,0,.06)';for(let i=0;i<9000;i++)g.fillRect(Math.random()*w,Math.random()*h,2,2)});
+const doorTex=tex(512,768,(g,w,h)=>{g.fillStyle='#cf5520';g.fillRect(0,0,w,h);g.strokeStyle='#1d3f8f';g.lineWidth=16;g.strokeRect(24,24,w-48,h-48);[[60,60,w-120,h/2-90],[60,h/2+30,w-120,h/2-90]].forEach(([x,y,ww,hh])=>{g.fillStyle='#1f6a5a';g.fillRect(x,y,ww,hh);g.strokeStyle='#f0c35a';g.lineWidth=6;g.strokeRect(x+10,y+10,ww-20,hh-20);const cx=x+ww/2,cy=y+hh/2;for(let r=20;r<90;r+=22){g.beginPath();g.arc(cx,cy,r,0,TAU);g.stroke()}for(let k=0;k<4;k++){const a=k*Math.PI/2+Math.PI/4;g.beginPath();g.arc(cx+Math.cos(a)*120,cy+Math.sin(a)*110,26,0,Math.PI*1.5);g.stroke()}})});
+const liningTex=tex(256,512,(g,w,h)=>{g.fillStyle='#7d1f27';g.fillRect(0,0,w,h);g.strokeStyle='#d7a444';g.lineWidth=5;for(let y=-64;y<h+64;y+=128){g.beginPath();g.moveTo(w/2,y);g.lineTo(w-30,y+64);g.lineTo(w/2,y+128);g.lineTo(30,y+64);g.closePath();g.stroke();g.beginPath();g.arc(w/2,y+64,14,0,TAU);g.stroke()}g.fillStyle='#24407a';g.fillRect(0,0,14,h);g.fillRect(w-14,0,14,h)},[14,1]);
+
+// ---------- materials ----------
+const M=(color,o={})=>new THREE.MeshStandardMaterial({color,roughness:.8,...o});
+const paintN=normalTex(256,256,(u,v)=>fbm(u,v*.08,16)+.25*fbm(u+.5,v+.5,8),2);
+const woodN=normalTex(256,256,(u,v)=>{const gr=fbm(u*.15,v,24);return .6*Math.sin((u*40+gr*6)*Math.PI)+gr},1.2);
+const leatherN=normalTex(256,256,(u,v)=>fbm(u,v,32)+.5*fbm(u,v,8),2.5,[2,2]);
+const floorN=normalTex(512,512,(u,v,)=>{const b=u*14%1;return (b<.04?-1:0)+.3*fbm(u*.2+Math.floor(u*14)*.37,v,20)},3);
+const P=(tint,o={})=>M(tint,{map:paintTex,normalMap:paintN,normalScale:new THREE.Vector2(.5,.5),roughness:.42,...o});
+const mats={
+ cover:M(0xffffff,{map:wallTex,normalMap:wallN,roughness:.95}),
+ roof:M(0xffffff,{map:roofTex,normalMap:roofN,roughness:.95,side:THREE.DoubleSide}),
+ roofIn:M(0xffffff,{map:innerTex,roughness:.95,side:THREE.DoubleSide}),
+ rope:M(0x6a5038,{roughness:1}),skirt:M(0xe6ddcc,{map:wallTex,roughness:1}),
+ door:M(0xffffff,{map:doorTex,roughness:.5}),frame:P(0xffffff),
+ lining:M(0xffffff,{map:liningTex,side:THREE.BackSide,roughness:.95}),
+ khana:P(0xf3d2bd,{roughness:.55}),uni:P(0xffffff),toono:P(0xf0c8b8),toonoB:M(0x2b54a8,{roughness:.4}),
+ bagana:P(0xffffff),bandB:M(0x2b54a8,{roughness:.4}),stove:M(0x232326,{roughness:.55,metalness:.6}),
+ fire:new THREE.MeshStandardMaterial({color:0x220800,emissive:0xff6a20,emissiveIntensity:4}),
+ chest:P(0xffffff),chestP:M(0xffffff,{map:chestTex,roughness:.38}),gold:M(0xd7a84a,{roughness:.25,metalness:.9}),khadag:M(0x3d74d8,{roughness:.5,side:THREE.DoubleSide}),
+ saddle:M(0x5b321d,{roughness:.5,normalMap:leatherN}),pad:M(0x7c2b2b,{roughness:1}),silver:M(0xcfd3d8,{roughness:.2,metalness:.95}),bag:M(0x6e4527,{roughness:.55,normalMap:leatherN}),wood:M(0xffffff,{map:woodTex,normalMap:woodN,roughness:.8}),
+ bowl:M(0xf4f1ea,{roughness:.12}),copper:M(0xb8693a,{roughness:.22,metalness:.95}),
+ floor:M(0xffffff,{map:floorTex,normalMap:floorN,roughness:.75}),carpet:M(0xffffff,{map:carpetTex,roughness:1}),shirdeg:M(0xffffff,{map:shirdegTex,roughness:1}),
+ blanketW:M(0xffffff,{map:quiltTex('#2f4f9a','#e0b04a'),roughness:1}),blanketE:M(0xffffff,{map:quiltTex('#8d2633','#f0d9a0'),roughness:1}),pillow:M(0xe8dcc3,{roughness:1}),
+ hang:M(0xffffff,{map:hangTex,roughness:1,side:THREE.DoubleSide}),thermo:M(0xffffff,{map:thermoTex,roughness:.25}),
+ solar:M(0xffffff,{map:solarTex,roughness:.15,metalness:.3}),alu:M(0xbfc5cc,{roughness:.35,metalness:.85}),
+ dung:M(0x5e4a33,{roughness:1}),rock:M(0x8c8a84,{roughness:.9,flatShading:true}),can:M(0x2f6fc4,{roughness:.4}),
+ plate:M(0x55555a,{roughness:.6,metalness:.4}),
+};
+
+// ---------- helpers ----------
+const ring=(a,y,r)=>new THREE.Vector3(r*Math.sin(a),y,r*Math.cos(a));
+function mesh(geo,mat,parent,x=0,y=0,z=0){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);parent.add(m);return m}
+const box=(w,h,d,mat,p,x,y,z)=>{const m=Math.min(w,h,d);return mesh(m>=.04?new RoundedBoxGeometry(w,h,d,2,Math.min(.02,m*.22)):new THREE.BoxGeometry(w,h,d),mat,p,x,y,z)};
+const lathe=(pts,seg=32)=>new THREE.LatheGeometry(pts.map(([r,y])=>new THREE.Vector2(r,y)),seg);
+// khadag: a silk strip swept along a path (points [x,y,z]); the strip's width runs along x, folds grow toward the hanging end
+function scarf(pts,w,amp=.007){const c=new THREE.CatmullRomCurve3(pts.map(q=>new THREE.Vector3(...q))),len=c.getLength(),NV=Math.max(16,Math.round(len*90)),NU=6,pos=[],uv=[],idx=[],S=new THREE.Vector3(1,0,0),N=new THREE.Vector3(),q=new THREE.Vector3();
+ for(let i=0;i<=NV;i++){const t=i/NV,P=c.getPointAt(t),T=c.getTangentAt(t);N.crossVectors(T,S).normalize();const hang=THREE.MathUtils.smoothstep(t,.15,1);
+  for(let j=0;j<=NU;j++){const u=j/NU-.5,fold=amp*(.25+hang)*(Math.sin(t*len*34+u*4)+.7*Math.sin(u*Math.PI*3+t*len*11));
+   q.copy(P).addScaledVector(S,u*w*(1-.12*hang*Math.sin(t*len*7))).addScaledVector(N,fold);pos.push(q.x,q.y,q.z);uv.push(j/NU,t)}}
+ for(let i=0;i<NV;i++)for(let j=0;j<NU;j++){const a=i*(NU+1)+j,b=a+NU+1;idx.push(a,b,a+1,b,b+1,a+1)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();return g}
+// a bowl with a foot and a real inside; (x,y,z) is the bottom
+function bowl(r,h,mat,p,x,y,z){const t=.006;return mesh(lathe([[0,0],[r*.42,0],[r*.44,.012],[r*.5,.014],[r,h],[r-t,h],[r*.5-t,.02],[0,.02]]),mat,p,x,y,z)}
+// a copper kettle: round belly, lid with knob, spout and arched handle; (x,y,z) is the bottom
+function kettle(p,x,y,z,s=1,rot=0){const g=new THREE.Group();g.position.set(x,y,z);g.scale.setScalar(s);g.rotation.y=rot;p.add(g);
+ mesh(lathe([[0,0],[.07,0],[.075,.008],[.115,.06],[.12,.09],[.105,.14],[.07,.165],[.065,.17],[0,.17]]),mats.copper,g);
+ mesh(lathe([[0,0],[.068,0],[.06,.018],[.02,.03],[.025,.05],[0,.055]],20),mats.copper,g,0,.168,0);
+ mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(new THREE.Vector3(.1,.06,0),new THREE.Vector3(.19,.1,0),new THREE.Vector3(.2,.19,0)),12,.013,8),mats.copper,g);
+ const h=mesh(new THREE.TorusGeometry(.085,.008,6,20,Math.PI),mats.copper,g,0,.17,0);h.rotation.y=Math.PI/2;return g}
+function radial(obj,deg,dist){const a=deg*Math.PI/180;obj.position.x=dist*Math.sin(a);obj.position.z=dist*Math.cos(a);obj.rotation.y=a;return obj}
+// sticks are merged into one mesh
+function sticks(geo,mat,pairs){const d=new THREE.Object3D();return new THREE.Mesh(mergeGeometries(pairs.map(([a,b])=>{d.position.copy(a).add(b).multiplyScalar(.5);d.lookAt(b);d.scale.set(1,1,a.distanceTo(b));d.updateMatrix();return geo.clone().applyMatrix4(d.matrix)})),mat)}
+
+// ---------- the ger ----------
+const ger=new THREE.Group();scene.add(ger);
+const NUNI=78,arc=TAU-2*GAP;
+mesh(new THREE.CircleGeometry(R+.05,72).rotateX(-Math.PI/2),mats.floor,ger,0,.01,0);
+mesh(new THREE.PlaneGeometry(3.4,3.6).rotateX(-Math.PI/2),mats.carpet,ger,0,.02,-.25);
+{const s=mesh(new THREE.PlaneGeometry(1.3,.95).rotateX(-Math.PI/2),mats.shirdeg,ger,-1.45,.028,1.25);s.rotation.y=.5}
+// wall cover: canvas bulges out between the three ropes
+{const H=WALL+.05,g=new THREE.CylinderGeometry(R+.1,R+.1,H,192,40,true,GAP,arc),p=g.attributes.position,nodes=[0,.4,.82,1.24,H];
+ for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),y=p.getY(i)+H/2,ph=Math.atan2(x,z);let k=0;while(k<nodes.length-2&&y>nodes[k+1])k++;const t=(y-nodes[k])/(nodes[k+1]-nodes[k]),b=.018*Math.sin(Math.PI*THREE.MathUtils.clamp(t,0,1))+.004*Math.sin(ph*37+y*5)*Math.sin(Math.PI*t),s=(R+.1+b)/(R+.1);p.setX(i,x*s);p.setZ(i,z*s)}
+ g.computeVertexNormals();mesh(g,mats.cover,ger,0,H/2,0)}
+{const g=new THREE.CylinderGeometry(R+.14,R+.17,.26,192,2,true,GAP,arc);mesh(g,mats.skirt,ger,0,.13,0)}
+mesh(new THREE.CylinderGeometry(R+.05,R+.05,WALL,96,1,true,GAP,arc),mats.lining,ger,0,WALL/2,0);
+// roof: felt follows the straight uni and sags between them; an inner cotton lining sits just above the poles
+function roofGeo(off,sag){const r0=R-.04,y0=WALL-.01,r1=TR+.02,y1=TOP-.02,dr=r1-r0,dy=y1-y0,L=Math.hypot(dr,dy),nr=dy/L,ny=-dr/L,pts=[],S=16;
+ if(off>.05)pts.push(new THREE.Vector2(R+.27,WALL-.2));
+ for(let i=0;i<=S;i++){const s=-.1+1.1*i/S;pts.push(new THREE.Vector2(r0+dr*s+nr*off,y0+dy*s+ny*off))}
+ const g=new THREE.LatheGeometry(pts,NUNI*6),p=g.attributes.position,uv=g.attributes.uv;
+  // the felt skirt that hangs below the eave is cut away over the door, so it does not cover the top of the doorway
+ if(off>.05){const n=pts.length,A=pts[0],B=pts[1];for(let i=0;i<p.count;i+=n){const ph=Math.atan2(p.getX(i),p.getZ(i)),b=1-THREE.MathUtils.smoothstep(Math.abs(ph),.19,.28),r=A.x+(B.x-A.x)*b;p.setXYZ(i,r*Math.sin(ph),A.y+(B.y-A.y)*b,r*Math.cos(ph))}}
+ for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),ph=Math.atan2(x,z),f=((ph/TAU*NUNI-.5)%1+1)%1,dd=Math.min(f,1-f)*2,rr=Math.hypot(x,z),s=THREE.MathUtils.clamp((r0-rr)/(r0-r1),0,1),w=Math.sin(Math.PI*s),k=sag*dd*dd*w;
+  p.setX(i,x-x/rr*nr*k);p.setZ(i,z-z/rr*nr*k);p.setY(i,p.getY(i)-ny*k)}
+ g.computeVertexNormals();return g}
+mesh(roofGeo(.075,.03),mats.roof,ger);
+mesh(roofGeo(.03,.012),mats.roofIn,ger);
+for(const y of [.4,.82,1.24]){const pts=[];for(let i=0;i<=80;i++)pts.push(ring(GAP+.04+(arc-.08)*i/80,y,R+.14));mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),200,.018,6),mats.rope,ger)}
+const orkh=box(1.3,.04,1.1,mats.roof,ger,0,2.49,-1.05);orkh.rotation.x=-.436;
+{const N=100,span=.42,a0=GAP+.02,a1=TAU-GAP-.02-span,pairs=[];for(let i=0;i<N;i++){const a=a0+(a1-a0)*i/(N-1);pairs.push([ring(a,.03,R-.02),ring(a+span,WALL,R-.02)],[ring(a+span,.03,R-.02),ring(a,WALL,R-.02)])}
+ ger.add(sticks(new THREE.BoxGeometry(.03,.024,1),mats.khana,pairs))}
+{const pairs=[];for(let i=0;i<NUNI;i++){const a=TAU*(i+.5)/NUNI;pairs.push([ring(a,WALL-.01,R-.04),ring(a,TOP-.02,TR+.02)])}
+ ger.add(sticks(new THREE.CylinderGeometry(.02,.025,1,8).rotateX(Math.PI/2),mats.uni,pairs))}
+mesh(new THREE.TorusGeometry(TR,.06,10,56).rotateX(Math.PI/2),mats.toono,ger,0,TOP,0);
+mesh(new THREE.TorusGeometry(TR-.07,.02,8,56).rotateX(Math.PI/2),mats.toonoB,ger,0,TOP-.03,0);
+mesh(new THREE.TorusGeometry(.14,.03,8,24).rotateX(Math.PI/2),mats.toono,ger,0,TOP+.2,0);
+for(let k=0;k<8;k++){const a=k*Math.PI/8,c=Math.cos(a),s=Math.sin(a);const cur=new THREE.QuadraticBezierCurve3(new THREE.Vector3(-TR*c,TOP,-TR*s),new THREE.Vector3(0,TOP+.32,0),new THREE.Vector3(TR*c,TOP,TR*s));mesh(new THREE.TubeGeometry(cur,20,k%2?.016:.024,6),k%2?mats.toonoB:mats.toono,ger)}
+for(const x of [-.42,.42]){mesh(new THREE.CylinderGeometry(.055,.06,TOP+.15,16),mats.bagana,ger,x,(TOP+.15)/2,-.02);mesh(lathe([[0,0],[.1,0],[.1,.04],[.075,.07],[.065,.12],[0,.12]],16),mats.bagana,ger,x,0,-.02);for(const y of [.5,1.1,1.7,2.2])mesh(new THREE.TorusGeometry(.062,.012,6,16).rotateX(Math.PI/2),mats.bandB,ger,x,y,-.02);const kn=mesh(new THREE.TorusGeometry(.064,.014,6,20).rotateX(Math.PI/2),mats.khadag,ger,x,2.0,-.02);kn.scale.y=2.2;for(const o of [-.028,.028])mesh(scarf([[x+o,2.0,.05],[x+o*1.2,1.88,.075],[x+o*1.5,1.7,.07],[x+o*1.9,1.5,.078]],.065),mats.khadag,ger)}
+box(.95,.02,.85,mats.plate,ger,0,.03,.05);
+box(.6,.42,.48,mats.stove,ger,0,.25,.05);
+box(.64,.03,.52,mats.stove,ger,0,.475,.05);
+box(.22,.13,.01,mats.fire,ger,0,.22,.295);
+for(const [w,h,x,y] of [[.28,.025,0,.3],[.28,.025,0,.14],[.025,.18,-.135,.22],[.025,.18,.135,.22]])box(w,h,.02,mats.plate,ger,x,y,.3);
+box(.04,.015,.02,mats.silver,ger,.1,.22,.315);
+box(.24,.055,.012,mats.plate,ger,0,.08,.296);box(.05,.012,.02,mats.silver,ger,0,.08,.306);
+for(const x of [-.14,.14])mesh(new THREE.TorusGeometry(.1,.01,6,24).rotateX(Math.PI/2),mats.plate,ger,x,.493,.05);
+mesh(new THREE.CylinderGeometry(.065,.065,TOP+.75-.48,16),mats.stove,ger,0,.48+(TOP+.75-.48)/2,-.05);
+for(const y of [.52,1.3,2.05])mesh(new THREE.CylinderGeometry(.075,.075,.035,16),mats.stove,ger,0,y,-.05);
+kettle(ger,.15,.49,.12,1,-.6);
+box(1.04,.12,.16,mats.frame,ger,0,.06,R+.07);
+for(const x of [-.5,.5])box(.1,1.5,.16,mats.frame,ger,x,.75,R+.07);
+box(1.12,.12,.16,mats.frame,ger,0,1.51,R+.07);
+{const hinge=new THREE.Group();hinge.position.set(-.45,0,R+.16);hinge.rotation.y=-1.75;ger.add(hinge);box(.9,1.38,.05,mats.door,hinge,.45,.76,0)}
+{const g=radial(new THREE.Group(),180,2.55);ger.add(g);for(const x of [-.48,.48]){box(.92,.6,.5,mats.chest,g,x,.3,0);box(.8,.44,.01,mats.chestP,g,x,.3,-.255)}
+ box(.62,.46,.3,mats.chest,g,0,.83,.05);box(.48,.34,.01,mats.gold,g,0,.83,-.105);
+ for(const x of [-.75,.62])box(.16,.2,.02,mats.silver,g,x,.7,.05);
+ mesh(new THREE.CylinderGeometry(.04,.03,.09,12),mats.gold,g,-.42,.645,-.05);
+ mesh(scarf([[0,1.066,.14],[0,1.068,-.04],[0,1.058,-.1],[0,1.0,-.118],[0,.86,-.122],[0,.7,-.116]],.15),mats.khadag,g);
+ mesh(scarf([[.7,.606,-.04],[.7,.606,-.2],[.7,.588,-.254],[.7,.5,-.268],[.7,.3,-.262]],.12),mats.khadag,g)}
+{const g=new THREE.Group();g.position.set(0,0,-1.1);ger.add(g);box(.9,.05,.55,mats.chest,g,0,.4,0);for(const x of [-.38,.38])for(const z of [-.22,.22])box(.05,.38,.05,mats.chest,g,x,.19,z);for(const x of [-.2,0,.2])bowl(.07,.06,mats.bowl,g,x,.425,0);
+ mesh(new THREE.CylinderGeometry(.055,.055,.3,20),mats.thermo,g,.36,.575,.12);mesh(new THREE.CylinderGeometry(.04,.05,.04,16),mats.silver,g,.36,.745,.12);
+ for(const x of [-.75,.75])box(.3,.26,.28,mats.chest,g,x,.13,.1)}
+function bed(deg,blanket){const g=radial(new THREE.Group(),deg,2.45);ger.add(g);box(1.9,.32,.85,mats.chest,g,0,.16,0);for(const x of [-.96,.96])box(.07,.62,.88,mats.chest,g,x,.31,0);mesh(new RoundedBoxGeometry(1.82,.12,.8,3,.05),blanket,g,0,.38,0);mesh(new RoundedBoxGeometry(.4,.13,.6,4,.06),mats.pillow,g,-.7,.495,.05);mesh(new RoundedBoxGeometry(.5,.09,.7,3,.04),blanket,g,.55,.48,0);
+ const hg=mesh(new THREE.PlaneGeometry(1.7,1.0),mats.hang,g,0,1.12,.4);hg.rotation.y=Math.PI}
+bed(-105,mats.blanketW);bed(105,mats.blanketE);
+{const g=radial(new THREE.Group(),-30,2.5);ger.add(g);box(.55,.45,.32,mats.wood,g,0,.225,0);mesh(new RoundedBoxGeometry(.56,.03,.42,2,.012),mats.pad,g,0,.465,0);mesh(new RoundedBoxGeometry(.36,.07,.26,3,.03),mats.saddle,g,0,.51,0);
+ for(const x of [-.19,.19]){const a=mesh(new THREE.TorusGeometry(.11,.024,8,20,Math.PI),mats.saddle,g,x,.48,0);a.rotation.y=Math.PI/2;a.scale.set(1,x<0?1.25:.95,1);
+  for(const t of [.35,.5,.65]){const q=Math.PI*t;mesh(new THREE.SphereGeometry(.018,10,8),mats.silver,g,x+(x<0?-.02:.02),.48+Math.sin(q)*.11*(x<0?1.25:.95),Math.cos(q)*.11)}}
+ for(const z of [-.18,.18]){box(.035,.24,.006,mats.saddle,g,0,.36,z);mesh(new THREE.TorusGeometry(.04,.007,6,16),mats.silver,g,0,.22,z)}}
+{const g=radial(new THREE.Group(),-48,2.45);ger.add(g);box(.5,.25,.45,mats.wood,g,0,.125,0);mesh(lathe([[0,0],[.18,0],[.26,.07],[.29,.22],[.27,.4],[.2,.52],[.09,.6],[.065,.64],[.075,.67],[.055,.67],[0,.66]],28),mats.bag,g,0,.25,0);for(const y of [.3,.6])mesh(new THREE.TorusGeometry(y<.4?.272:.287,.006,5,40).rotateX(Math.PI/2),mats.saddle,g,0,.25+(y<.4?.08:.2),0);const st=mesh(new THREE.CylinderGeometry(.018,.018,1.1,8),mats.wood,g,.05,1.05,0);st.rotation.z=-.18}
+{const g=radial(new THREE.Group(),42,2.55);ger.add(g);box(.9,1,.4,mats.chest,g,0,.5,0);for(const x of [-.21,.21])box(.36,.38,.01,mats.chestP,g,x,.3,-.205);box(.8,.3,.01,mats.chestP,g,0,.78,-.205);for(const x of [-.28,-.1,.08])bowl(.075,.065,mats.bowl,g,x,1.0,0);kettle(g,.28,1.0,0,1.05,2.4);mesh(new THREE.CylinderGeometry(.05,.05,.28,20),mats.thermo,g,-.36,1.14,0)}
+{const g=radial(new THREE.Group(),22,2.5);ger.add(g);mesh(lathe([[0,0],[.22,0],[.245,.15],[.252,.31],[.245,.47],[.23,.62],[0,.62]],24),mats.wood,g);for(const y of [.1,.52])mesh(new THREE.TorusGeometry(y<.3?.242:.24,.012,6,32).rotateX(Math.PI/2),mats.copper,g,0,y,0);mesh(new THREE.CylinderGeometry(.235,.235,.025,24),mats.wood,g,0,.632,0);box(.12,.03,.03,mats.wood,g,0,.66,0)}
+// washstand (ugaaltuur): painted frame, tin tank and basin
+{const g=radial(new THREE.Group(),66,2.5);ger.add(g);for(const x of [-.22,.22])box(.05,1.15,.05,mats.chest,g,x,.575,0);box(.5,.05,.38,mats.chest,g,0,.7,0);box(.5,.5,.02,mats.chestP,g,0,.35,.18);mesh(new THREE.CylinderGeometry(.18,.12,.1,20),mats.silver,g,0,.77,-.02);box(.3,.25,.18,mats.silver,g,0,1.25,.05)}
+ger.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
+{const blobT=tex(128,128,(g,w,h)=>{const gr=g.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2);gr.addColorStop(0,'#fff');gr.addColorStop(.55,'rgba(255,255,255,.75)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,w,h)});blobT.colorSpace=THREE.NoColorSpace;
+ const bm=new THREE.MeshBasicMaterial({color:0x000000,alphaMap:blobT,transparent:true,opacity:.5,depthWrite:false});
+ const blob=(w,d,deg,dist,y=.034)=>{const m=mesh(new THREE.PlaneGeometry(w,d).rotateX(-Math.PI/2),bm,ger,0,y,0);if(deg===null){m.position.x=dist[0];m.position.z=dist[1]}else radial(m,deg,dist);return m};
+ blob(2.3,.85,180,2.5);blob(2.0,.85,null,[0,-1.02]);for(const d of [-105,105])blob(2.3,1.15,d,2.45);
+ blob(.75,.5,-30,2.5);blob(.75,.7,-48,2.45);blob(1.15,.6,42,2.5);blob(.65,.65,22,2.5);blob(.65,.55,66,2.5);
+ blob(.8,.7,null,[0,.05],.042);for(const x of [-.42,.42])blob(.3,.3,null,[x,-.02]);
+ const ringT=tex(512,512,(g,w,h)=>{const S=R+.7,gr=g.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop((R-.05)/S,'rgba(255,255,255,0)');gr.addColorStop((R+.15)/S,'rgba(255,255,255,.85)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,w,h)});ringT.colorSpace=THREE.NoColorSpace;
+ mesh(new THREE.PlaneGeometry(2*(R+.7),2*(R+.7)).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0x000000,alphaMap:ringT,transparent:true,opacity:.45,depthWrite:false}),scene,0,.02,0)}
+
+// ---------- a small patch of steppe around the ger ----------
+const hills=(x,z)=>{const r=Math.hypot(x,z),f=THREE.MathUtils.smoothstep(r,9,40);return f*(1.6*Math.sin(x*.03)*Math.cos(z*.027)+.9*Math.sin(x*.061+1.3)+.6*Math.cos(z*.057+.4)+.25*Math.sin((x+z)*.13)+.8)};
+{const geo=new THREE.PlaneGeometry(600,600,180,180).rotateX(-Math.PI/2),pos=geo.attributes.position,col=[];const g1=new THREE.Color(0x6e8d3c),g2=new THREE.Color(0xb5a55b),dirt=new THREE.Color(0x7f6a4e),haze=new THREE.Color(0x9aa688),c=new THREE.Color();
+ for(let i=0;i<pos.count;i++){const x=pos.getX(i),z=pos.getZ(i),r=Math.hypot(x,z);pos.setY(i,hills(x,z));const n=.5+.5*Math.sin(x*.07+Math.cos(z*.05))*Math.cos(z*.08);c.copy(g1).lerp(g2,n*.8);if(Math.abs(x)<1.4&&z>2.8&&z<16)c.lerp(dirt,.6*(1-Math.abs(x)/1.4));if(r<4.3)c.lerp(dirt,.45*(1-THREE.MathUtils.smoothstep(r,3.4,4.3)));c.lerp(haze,THREE.MathUtils.smoothstep(r,60,290)*.8);col.push(c.r,c.g,c.b,1)}
+ for(let k=0;k<col.length;k++)if(k%4<3)col[k]*=1.2;
+ geo.setAttribute('color',new THREE.Float32BufferAttribute(col,4));geo.computeVertexNormals();
+ // a 4 m tile of short turf: soft patches, fine speckle of dry and green stalks, bare spots
+ const gT=tex(512,512,(g,w,h)=>pix(g,w,h,(u,v)=>{const a=fbm(u,v,8),b=fbm(u+.3,v+.7,32),sp=HS(Math.floor(u*256),Math.floor(v*256)),dry=fbm(u+.5,v,4);const k=.7+.28*a+.14*(b-.5)+(sp>.93?.12:sp<.06?-.16:0);return [k*(1+.12*dry),k*(1+.04*dry),k*(.86-.06*dry)]}),[150,150]);
+ const gN=normalTex(256,256,(u,v)=>fbm(u,v,16)+.6*fbm(u,v,64),2.5,[150,150]);
+ const gr=mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,map:gT,normalMap:gN,roughness:1}),scene);gr.receiveShadow=true}
+// grass: one clump of five thin, tapering, curved blades, darker at the root; drawn many times as instances
+// (instances keep it light: the clump's geometry is stored once). Grass receives shadows but does not cast them, for speed.
+{let q=11;const rnd=()=>(q=(q*16807)%2147483647)/2147483647;
+ const pos=[],col=[],nor=[],idx=[];let vi=0;
+ for(let b=0;b<5;b++){const a=rnd()*TAU,o=.028*rnd(),ox=Math.cos(a)*o,oz=Math.sin(a)*o,h=.08+rnd()*.13,w=.006+rnd()*.004,la=rnd()*TAU,lean=.2+rnd()*.55,lx=Math.cos(la),lz=Math.sin(la),S=3;
+  for(let k=0;k<=S;k++){const t=k/S,y=t*h*(1-.3*lean*t),off=lean*h*t*t,cx=ox+lx*off,cz=oz+lz*off,ww=w*(1-.85*t),sh=.4+.6*t;
+   pos.push(cx+lz*ww,y,cz-lx*ww,cx-lz*ww,y,cz+lx*ww);col.push(sh,sh,sh,sh,sh,sh);nor.push(lx*.35,1,lz*.35,lx*.35,1,lz*.35);
+   if(k<S){const v=vi+k*2;idx.push(v,v+1,v+2,v+1,v+3,v+2)}}
+  vi+=(S+1)*2}
+ const clump=new THREE.BufferGeometry();clump.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));clump.setAttribute('color',new THREE.Float32BufferAttribute(col,3));clump.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));clump.setIndex(idx);
+ const N=20000,grass=new THREE.InstancedMesh(clump,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.85,side:THREE.DoubleSide}),N);
+ const d=new THREE.Object3D(),c=new THREE.Color(),green=new THREE.Color(.4,.56,.2),straw=new THREE.Color(.78,.7,.42);let n=0;
+ while(n<N){const r=3.45+Math.pow(rnd(),1.5)*28,a=rnd()*TAU,x=r*Math.sin(a),z=r*Math.cos(a);
+  if(Math.abs(x)<.9&&z>2.9&&z<16&&rnd()<.85)continue;          // the worn path to the door
+  if(r<4.2&&rnd()<.55)continue;                                // trampled ground around the ger
+  const sc=(.8+rnd()*.5)*(1+r/40)*(r<4.2?.6:1);
+  d.position.set(x,hills(x,z)-.004,z);d.rotation.set((rnd()-.5)*.25,rnd()*TAU,(rnd()-.5)*.25);d.scale.set(sc,sc*(.7+rnd()*.7),sc);d.updateMatrix();grass.setMatrixAt(n,d.matrix);
+  const patch=.5+.5*Math.sin(x*.07+Math.cos(z*.05))*Math.cos(z*.08);c.copy(green).lerp(straw,Math.min(1,patch*.7+rnd()*.35)).multiplyScalar(.85+rnd()*.3);grass.setColorAt(n,c);n++}
+ grass.receiveShadow=true;scene.add(grass);
+ // a few steppe flowers: yellow, white and purple heads on short stems
+ const fl=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.013,0).translate(0,.11,0),new THREE.MeshStandardMaterial({roughness:.7}),900),stem=new THREE.InstancedMesh(new THREE.CylinderGeometry(.0015,.002,.11,3).translate(0,.055,0),new THREE.MeshStandardMaterial({color:0x5d7a2e,roughness:.9}),900);
+ const FC=[new THREE.Color(1,.82,.18),new THREE.Color(.96,.95,.9),new THREE.Color(.62,.46,.86),new THREE.Color(1,.6,.2)];
+ for(let k=0;k<900;k++){let x,z,r;do{r=3.8+Math.pow(rnd(),1.3)*20;const a=rnd()*TAU;x=r*Math.sin(a);z=r*Math.cos(a)}while(Math.abs(x)<1&&z>2.9&&z<16);
+  const sc=.7+rnd()*.6;d.position.set(x,hills(x,z),z);d.rotation.set((rnd()-.5)*.3,rnd()*TAU,(rnd()-.5)*.3);d.scale.setScalar(sc);d.updateMatrix();fl.setMatrixAt(k,d.matrix);stem.setMatrixAt(k,d.matrix);fl.setColorAt(k,FC[Math.floor(rnd()*rnd()*4)])}
+ fl.receiveShadow=stem.receiveShadow=true;scene.add(fl,stem)}
+// yard: hitching line, solar panel, dung pile, water can, stones
+const yard=new THREE.Group();scene.add(yard);
+{const p=new THREE.Group();p.position.set(5.2,0,6.5);p.rotation.y=.4;yard.add(p);for(const x of [-1.2,1.2])box(.1,1.25,.1,mats.wood,p,x,.62,0);const rp=mesh(new THREE.CylinderGeometry(.015,.015,2.4,6),mats.rope,p,0,1.05,0);rp.rotation.z=Math.PI/2}
+{const s=new THREE.Group();s.position.set(4.3,0,1.3);s.rotation.y=.25;yard.add(s);for(const x of [-.42,.42]){box(.04,1.15,.04,mats.alu,s,x,.57,-.3);box(.04,.45,.04,mats.alu,s,x,.22,.35)}const pn=box(1.0,.035,1.55,mats.solar,s,0,.85,0);pn.rotation.x=.75;
+ const cb=new THREE.CatmullRomCurve3([new THREE.Vector3(-.3,.5,-.2),new THREE.Vector3(-.9,.05,-.5),new THREE.Vector3(-1.2,.05,-.3)]);mesh(new THREE.TubeGeometry(cb,20,.01,5),mats.stove,s)}
+{const list=[];for(let i=0;i<34;i++){const g=new THREE.SphereGeometry(.17,10,6);g.scale(1,.35+Math.random()*.15,.85);g.rotateY(Math.random()*3);g.rotateZ((Math.random()-.5)*.6);const r=Math.random()*.55,a=Math.random()*TAU;g.translate(r*Math.cos(a),.05+(.6-r)*.5*Math.random()+i*.008,r*Math.sin(a));list.push(g)}
+ const m=mesh(mergeGeometries(list),mats.dung,yard,3.0,0,-3.6)}
+{box(.28,.38,.18,mats.can,yard,1.15,.19,3.7).rotation.y=.4;const h=mesh(new THREE.TorusGeometry(.06,.012,6,12,Math.PI),mats.can,yard,1.15,.4,3.7);h.rotation.y=.4}
+for(let i=0;i<9;i++){const a=i*.7+.3,r=6+((i*37)%14),x=r*Math.sin(a),z=r*Math.cos(a);const g=new THREE.DodecahedronGeometry(.15+((i*13)%7)*.04,0);g.scale(1,.55,1);mesh(g,mats.rock,yard,x,hills(x,z)+.03,z).rotation.y=i}
+yard.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
+
+// ---------- lights ----------
+const sun=new THREE.DirectionalLight(0xfff0d8,3.2);sun.castShadow=true;scene.add(sun,sun.target);
+Object.assign(sun.shadow.camera,{left:-9,right:9,top:9,bottom:-9,near:5,far:140});sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0004;sun.shadow.normalBias=.02;
+const fireL=new THREE.PointLight(0xff8a3a,3,0,2);fireL.position.set(0,.35,.45);scene.add(fireL);
+// the sky light is dimmed indoors so the inside is not lit as if it had no walls
+function draw(){const e=scene.environmentIntensity;scene.environmentIntensity=e*(1-.75*inside);renderer.render(scene,camera);scene.environmentIntensity=e}
+const warmC=new THREE.Color(1,.5,.25),noonC=new THREE.Color(1,.95,.88);
+const moonC=new THREE.Color(.62,.72,1);
+// a body on a daily arc: f runs 0..1 from rising (east, +x) through south (+z) to setting (west), then below the horizon through the north for nl more
+function arcDir(v,f,elMax,nl){let th,el;if(f<=1){th=Math.PI/2-f*Math.PI;el=elMax*Math.sin(f*Math.PI)-.03}else{const g=(f-1)/nl;th=Math.PI/2-(1+g)*Math.PI;el=-.35*Math.sin(g*Math.PI)-.03}v.set(Math.cos(el)*Math.sin(th),Math.sin(el),Math.cos(el)*Math.cos(th));return el}
+// the moon rises in the east at 19:00, crosses the northern sky low (where the outdoor views look) and sets in the west at 7:00
+function moonArc(f){const th=Math.PI/2+f*Math.PI,el=f<=1?.32*Math.sin(f*Math.PI)-.03:-.3;moonDir.set(Math.cos(el)*Math.sin(th),Math.sin(el),Math.cos(el)*Math.cos(th));return el}
+function setSun(h){h=((h%24)+24)%24;
+ // sun: rises 6:00, sets 20:00 (summer on the steppe); moon: rises 19:00, sets 7:00, lower in the sky
+ const fs=(h<6?h+24:h)-6,el=arcDir(sunDir,fs/14,1.0,10/14),fm=((h-19+24)%24)/12,mel=moonArc(fm);
+ const sunOn=SS(el,-.02,.06),moonOn=SS(mel,-.02,.08)*(1-sunOn);
+ skyU.night.value=1-SS(sunDir.y,-.18,.02);skyU.moonUp.value=SS(mel,-.01,.04);
+ if(sunOn>0){sun.position.copy(sunDir).multiplyScalar(60);const w=SS(el,.05,.6);sun.color.copy(warmC).lerp(noonC,w);sun.intensity=3.4*(.35+.65*w)*sunOn}
+ else{sun.position.copy(moonDir).multiplyScalar(60);sun.color.copy(moonC);sun.intensity=.35*moonOn}
+ nightBoost=1+.35*(1-SS(sunDir.y,-.15,.1));
+ paintSky();sun.updateMatrixWorld();sun.target.updateMatrixWorld();return el>0}
+
+let dirty=true,inside=0;
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();const n=document.createElement('div');n.id='load';n.textContent='The graphics card stopped the 3D renderer. Reload the page to try again.';document.body.append(n)});
+
+// ---------- camera path ----------
+const keys=[
+ {at:0,p:[20,7,26],t:[0,1.6,0]},
+ {at:1,p:[6.6,2.6,7.6],t:[0,1.4,0]},
+ {at:2,p:[.5,1.38,6.4],t:[0,1.0,2.8]},
+ {at:3,p:[0,1.3,4.6],t:[0,.3,2.2]},
+ {at:4,p:[.3,1.2,.3],t:[-2.6,.95,1.5]},
+ {at:5,p:[.3,1.25,2.0],t:[-1.76,1.98,-.75]},
+ {at:6,p:[0,1.3,.95],t:[.02,2.75,.05]},
+ {at:7,p:[1.4,1.5,1.6],t:[0,.55,0]},
+ {at:8,p:[.9,1.2,-.6],t:[0,.7,-2.7]},
+ {at:9,p:[1.2,1.25,.6],t:[-1.6,.7,1.4]},
+ {at:10,p:[-1.2,1.25,.6],t:[1.6,.8,1.4]},
+ {at:10.45,p:[0,1.32,2.3],t:[0,1.25,8]},
+ {at:10.75,p:[0,1.4,5.2],t:[0,1.6,12]},
+ {at:11,p:[-13,6,17],t:[0,1.5,0]},
+].map(k=>({at:k.at,p:new THREE.Vector3(...k.p),t:new THREE.Vector3(...k.t)}));
+const want={p:new THREE.Vector3(),t:new THREE.Vector3()};
+function pathAt(s){s=THREE.MathUtils.clamp(s,0,keys[keys.length-1].at);let i=0;while(i<keys.length-2&&s>keys[i+1].at)i++;const a=keys[i],b=keys[i+1];let u=(s-a.at)/(b.at-a.at);u=u*u*(3-2*u);want.p.lerpVectors(a.p,b.p,u);want.t.lerpVectors(a.t,b.t,u)}
+
+// ---------- pins: mark the parts each card talks about ----------
+const pv=(x,y,z)=>new THREE.Vector3(x,y,z);
+const poleA=a=>TAU*(Math.round(a/TAU*NUNI-.5)+.5)/NUNI,ua=poleA(-2.0);
+const uniPt=s=>ring(ua,(WALL-.01)+(TOP-WALL-.01)*s,(R-.04)+(TR+.06-R)*s);
+const PINS=[
+ [{k:'ger',l:'Гэр · the ger',p:pv(0,3.0,0)}],
+ [{k:'tuurga',l:'Туурга · wall felt',p:ring(.9,1.03,R+.15)},{k:'deever',l:'Дээвэр · roof felt',p:ring(.55,2.1,1.86)},{k:'bus',l:'Бүс · ropes',p:ring(.45,.82,R+.16)},{k:'khay',l:'Хаяавч · skirt',p:ring(.95,.14,R+.18)}],
+ [{k:'door',l:'Хаалга · door',p:pv(-.55,1.0,3.62)}],
+ [{k:'bosgo',l:'Босго · threshold',p:pv(0,.13,R+.07)},{k:'khoimor',l:'Хоймор · honour',p:pv(0,1.0,-2.5)},{k:'west',l:'West · men',p:pv(-1.3,1.0,-1.6)},{k:'east',l:'East · women',p:pv(1.3,1.0,-1.6)},{k:'fire',l:'Гал · fire',p:pv(0,.5,.3)}],
+ [{k:'khana',l:'Хана · lattice wall',p:ring(-1.05,1.15,R-.03)},{k:'cloth',l:'Wall cloth',p:ring(-1.3,.7,R+.04)}],
+ [{k:'uni',l:'Унь · roof pole',p:uniPt(.5)},{k:'tie',l:'Tied to the khana',p:uniPt(.02)},{k:'slot',l:'Slots into the toono',p:uniPt(.97)}],
+ [{k:'toono',l:'Тооно · crown',p:ring(-2.2,TOP,TR+.03)},{k:'orkh',l:'Өрх · felt flap',p:ring(Math.PI,TOP+.05,TR+.15)}],
+ [{k:'bagana',l:'Багана · pillar',p:pv(-.42,1.2,-.02)},{k:'bagana',l:'',p:pv(.42,1.2,-.02)},{k:'stove',l:'Гал голомт · stove',p:pv(0,.42,.3)},{k:'chimney',l:'Chimney',p:pv(0,2.2,-.05)}],
+ [{k:'khoimor',l:'Хоймор · place of honour',p:pv(0,.1,-1.75)},{k:'chests',l:'Авдар · chests',p:pv(.48,.38,-2.28)},{k:'altar',l:'Altar',p:pv(0,1.1,-2.55)},{k:'khadag',l:'Хадаг · khadag',p:pv(-.7,.45,-2.28)}],
+ [{k:'saddle',l:'Эмээл · saddle',p:pv(-1.25,.66,2.17)},{k:'airag',l:'Хөхүүр · khökhüür',p:pv(-1.82,.75,1.64)}],
+ [{k:'cupboard',l:'Cupboard',p:pv(1.71,.55,1.9)},{k:'kettle',l:'Kettle',p:pv(1.91,1.22,1.71)},{k:'barrel',l:'Water barrel',p:pv(.94,.5,2.32)}],
+ [],
+];
+const pinsEl=document.getElementById('pins'),pinEls=PINS.map(list=>list.map(d=>{const e=document.createElement('div');e.className='pin';e.innerHTML='<i></i><span></span>';e.lastChild.textContent=d.l;e.style.opacity=0;e.style.visibility='hidden';pinsEl.append(e);return {d,e,v:0}}));
+const pj=new THREE.Vector3();
+function placePins(s){const W=innerWidth,H=innerHeight;pinEls.forEach((list,i)=>{const op=free.on?0:THREE.MathUtils.clamp(1-Math.abs(s-i)*3,0,1);for(const q of list){if(op<=0){if(q.v!==0){q.e.style.opacity=0;q.e.style.visibility='hidden';q.v=0}continue}
+  pj.copy(q.d.p).project(camera);const x=(pj.x+1)/2*W,y=(1-pj.y)/2*H,ok=pj.z<1&&x>-20&&x<W+20&&y>-20&&y<H+20;
+  q.e.style.visibility=ok?'visible':'hidden';q.e.style.opacity=op;q.v=op;q.e.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;q.e.classList.toggle('l',x>W*.62)}})}
+function hot(i,keys,on){for(const q of pinEls[i]||[])if(keys.includes(q.d.k))q.e.classList.toggle('hot',on);
+ for(const m of secs[i].querySelectorAll('[data-pin]'))if(m.dataset.pin.split(' ').some(k=>keys.includes(k)))m.classList.toggle('hot',on)}
+
+// ---------- UI ----------
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const secs=[...document.querySelectorAll('.sec')],dots=document.getElementById('dots');
+dots.innerHTML=secs.map((s,i)=>`<button type="button" aria-label="${s.dataset.name}" title="${s.dataset.name}" data-i="${i}"></button>`).join('');
+const dotBtns=[...dots.children];
+secs.forEach((sec,i)=>{for(const m of sec.querySelectorAll('[data-pin]')){const keys=m.dataset.pin.split(' ');m.addEventListener('pointerenter',()=>hot(i,keys,true));m.addEventListener('pointerleave',()=>hot(i,keys,false))}});
+const secH=()=>secs[1].offsetTop-secs[0].offsetTop;
+dots.addEventListener('click',e=>{const b=e.target.closest('button');if(b)scrollTo({top:+b.dataset.i*secH(),behavior:reduce?'auto':'smooth'})});
+addEventListener('keydown',e=>{if(free.on)return;if(e.target.closest&&e.target.closest('input'))return;if(!['ArrowDown','ArrowUp','PageDown','PageUp'].includes(e.key))return;e.preventDefault();const i=Math.round(scrollY/secH())+(e.key==='ArrowDown'||e.key==='PageDown'?1:-1);scrollTo({top:THREE.MathUtils.clamp(i,0,secs.length-1)*secH(),behavior:reduce?'auto':'smooth'})});
+const $=id=>document.getElementById(id);
+const fmtH=h=>`${Math.floor(h)}:${String(Math.round((h%1)*60)).padStart(2,'0')}`;
+function applyLights(){const h=+$('tod').value,fi=+$('fire').value;$('firev').textContent=Math.round(fi*100)+'%';
+ const up=setSun(h);$('todv').textContent=fmtH(h%24)+(up?' ☀':' ☾');renderer.toneMappingExposure=(1+1.6*inside)*nightBoost;
+ // sky light follows the sun: dim and warm near sunrise and sunset, full at midday
+ const day=THREE.MathUtils.smoothstep(sunDir.y,.05,.55),sk=.12+.98*day;scene.environmentIntensity=sk;fireL.intensity=7*fi;mats.fire.emissiveIntensity=9*fi;
+ dirty=true}
+for(const id of ['tod','fire'])$(id).addEventListener('input',applyLights);
+if(innerWidth<700)$('mix').open=false;
+applyLights();
+
+function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<700?68:55;if(w<700)camera.setViewOffset(w,h,0,h*.17,w,h);else camera.clearViewOffset();camera.updateProjectionMatrix()}
+let resized=true;addEventListener('resize',()=>{resize();resized=true;dirty=true});resize();
+
+
+// ---------- free mode: fly camera (WASD + drag to look) ----------
+const free={on:false,yaw:0,pitch:0,pos:new THREE.Vector3(),keys:new Set(),looked:false,saved:0};
+const freeBtn=$('freeBtn'),KEYMAP={KeyW:'f',ArrowUp:'f',KeyS:'b',ArrowDown:'b',KeyA:'l',ArrowLeft:'l',KeyD:'r',ArrowRight:'r',KeyE:'u',Space:'u',KeyQ:'d'};
+function setFree(on){if(on===free.on)return;free.on=on;free.keys.clear();
+ if(on){free.saved=scrollY;free.pos.copy(camera.position);const d=new THREE.Vector3();camera.getWorldDirection(d);free.pitch=Math.asin(THREE.MathUtils.clamp(d.y,-1,1));free.yaw=Math.atan2(-d.x,-d.z);free.looked=true}
+ document.body.classList.toggle('free',on);freeBtn.textContent=on?'Back to the tour':'Free mode';freeBtn.setAttribute('aria-pressed',on);
+ if(!on){scrollTo({top:free.saved,behavior:'auto'});sm=scrollY/secH();lastP.set(1e9,0,0)}}
+freeBtn.addEventListener('click',()=>setFree(!free.on));
+addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,button,summary'))return;
+ if(e.code==='KeyF'&&!e.metaKey&&!e.ctrlKey){setFree(!free.on);return}
+ if(!free.on)return;if(e.code==='Escape'){setFree(false);return}
+ if(e.shiftKey)free.keys.add('fast');const k=KEYMAP[e.code];if(k){free.keys.add(k);e.preventDefault()}});
+addEventListener('keyup',e=>{const k=KEYMAP[e.code];if(k)free.keys.delete(k);if(!e.shiftKey)free.keys.delete('fast')});
+addEventListener('blur',()=>free.keys.clear());
+let drag=null;
+canvas.addEventListener('pointerdown',e=>{if(!free.on)return;drag={x:e.clientX,y:e.clientY,id:e.pointerId};canvas.setPointerCapture(e.pointerId)});
+canvas.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const k=e.pointerType==='touch'?.006:.004;free.yaw-=(e.clientX-drag.x)*k;free.pitch=THREE.MathUtils.clamp(free.pitch-(e.clientY-drag.y)*k,-1.5,1.5);drag.x=e.clientX;drag.y=e.clientY;free.looked=true});
+const endDrag=()=>{drag=null};canvas.addEventListener('pointerup',endDrag);canvas.addEventListener('pointercancel',endDrag);
+canvas.addEventListener('wheel',e=>{if(!free.on)return;e.preventDefault();const d=new THREE.Vector3();camera.getWorldDirection(d);free.pos.addScaledVector(d,-Math.sign(e.deltaY)*.35);free.looked=true},{passive:false});
+for(const b of document.querySelectorAll('#pad button')){const k=b.dataset.k;b.addEventListener('pointerdown',e=>{e.preventDefault();free.keys.add(k);b.setPointerCapture(e.pointerId)});for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>free.keys.delete(k))}
+const fv=new THREE.Vector3(),rv=new THREE.Vector3(),mv=new THREE.Vector3();
+function stepFree(dt){const K=free.keys,cp=Math.cos(free.pitch);fv.set(-Math.sin(free.yaw)*cp,Math.sin(free.pitch),-Math.cos(free.yaw)*cp);rv.set(Math.cos(free.yaw),0,-Math.sin(free.yaw));
+ mv.set(0,0,0).addScaledVector(fv,(K.has('f')?1:0)-(K.has('b')?1:0)).addScaledVector(rv,(K.has('r')?1:0)-(K.has('l')?1:0));mv.y+=(K.has('u')?1:0)-(K.has('d')?1:0);
+ const moving=mv.lengthSq()>0;if(moving)free.pos.addScaledVector(mv.normalize(),(K.has('fast')?7:1.8)*Math.min(dt,.1));
+ {const rr=Math.hypot(free.pos.x,free.pos.z);if(rr>38){free.pos.x*=38/rr;free.pos.z*=38/rr}}free.pos.y=THREE.MathUtils.clamp(free.pos.y,hills(free.pos.x,free.pos.z)+.25,14);
+ const ch=moving||free.looked;free.looked=false;if(ch){camera.position.copy(free.pos);camera.rotation.set(free.pitch,free.yaw,0,'YXZ');camera.updateMatrixWorld()}return ch}
+const clock=new THREE.Clock(),lastP=new THREE.Vector3(1e9,0,0),lastT=new THREE.Vector3();let sm=scrollY/secH(),active=-1;
+function frame(){const raw=clock.getDelta(),dt=Math.min(raw,.25);const s=scrollY/secH();sm+=(s-sm)*(reduce?1:1-Math.exp(-dt*5));if(Math.abs(s-sm)<.002)sm=s;if(Math.abs(s-sm)>2.5)sm=s-Math.sign(s-sm)*2.5;if(Math.abs(s-sm)<1e-4)sm=s;pathAt(sm);
+ let moved;
+ if(free.on)moved=stepFree(raw);
+ else{moved=want.p.distanceToSquared(lastP)>1e-10||want.t.distanceToSquared(lastT)>1e-10;if(moved){lastP.copy(want.p);lastT.copy(want.t);camera.position.copy(want.p);camera.lookAt(want.t);camera.updateMatrixWorld()}}
+ if(moved){
+  inside=THREE.MathUtils.smoothstep(R+.4-Math.hypot(camera.position.x,camera.position.z),0,.8);renderer.toneMappingExposure=(1+1.6*inside)*nightBoost}
+ if(moved||resized){placePins(sm);resized=false}
+ const n=Math.round(s);if(n!==active){active=n;dotBtns.forEach((b,i)=>b.classList.toggle('on',i===n))}
+ if(moved||dirty){draw();dirty=false}
+ requestAnimationFrame(frame)}
+requestAnimationFrame(()=>{frame();loadEl.remove()});
+}
+</script>
+</body>
+</html>

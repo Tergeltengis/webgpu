@@ -315,7 +315,7 @@ renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.
 const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(55,1,0.05,5000);
 
-const R=3,WALL=1.5,TOP=2.6,TR=0.62,GAP=0.16,TAU=Math.PI*2;
+const R=3,WALL=1.5,TOP=2.6,TR=0.62,GAP=0.16,TAU=Math.PI*2,BX=TR-.005;
 const sunDir=new THREE.Vector3(),moonDir=new THREE.Vector3();let nightBoost=1,lampFlame,lampL,fireLvl=1;
 // weather presets: cloud cover, fog density, sky haze, share of direct sun that gets through,
 // wet surfaces, snow cover, rain, snowfall, dust tint
@@ -558,26 +558,28 @@ const orkhOpen=new THREE.Group(),orkhShut=new THREE.Group();ger.add(orkhOpen,ork
  flap(orkhOpen,mats.roof,-.82,.82,-(TR-.02),-(TR-.02)-1.2,false);
  const sf=flap(orkhShut,shutMat,-.86,.86,.86,-.86,true);
  // a tin collar where the chimney passes through the closed felt
- const cy=sf(0,-.05,.025).y;mesh(new THREE.CylinderGeometry(.1,.13,.06,20),mats.stove,orkhShut,0,cy+.01,-.05)}
+ const cy=sf(0,-.3,.025).y;mesh(new THREE.CylinderGeometry(.1,.13,.06,20),mats.stove,orkhShut,0,cy+.01,-.3)}
 {const N=100,span=.42,a0=GAP+.02,a1=TAU-GAP-.02-span,pairs=[];for(let i=0;i<N;i++){const a=a0+(a1-a0)*i/(N-1);pairs.push([ring(a,.03,R-.02),ring(a+span,WALL,R-.02)],[ring(a+span,.03,R-.02),ring(a,WALL,R-.02)])}
  ger.add(sticks(new THREE.BoxGeometry(.03,.024,1),mats.khana,pairs))}
 {const pairs=[];for(let i=0;i<NUNI;i++){const a=TAU*(i+.5)/NUNI;pairs.push([ring(a,WALL-.01,R-.04),ring(a,TOP-.02,TR+.02)])}
  ger.add(sticks(new THREE.CylinderGeometry(.02,.025,1,8).rotateX(Math.PI/2),mats.uni,pairs))}
-// тооно: a painted wooden crown. A thick outer wheel takes the ends of the roof poles in its outer face; an inner ring
-// sits on top of the two pillars and is joined to the wheel by short spokes, like a sun; above them four bent bars
-// (тооны нум), two each way, cross in a low dome. Orange with blue painted bands, as on most Mongolian toono.
+// тооно, хорло type (the dharma wheel): a thick outer wheel takes the ends of the roof poles in its outer face; eight
+// curved spokes rise from it in a low dome to a small hub ring at the top. The chimney goes up through the gap
+// between two spokes at the back, not through the hub.
+// Painted orange with blue bands, as on most Mongolian toono.
 {const T=new THREE.Group();ger.add(T);const ring=(ri,ro,y0,y1,n=64)=>lathe([[ri,y0],[ro,y0],[ro+.004,y0+.004],[ro+.004,y1-.004],[ro,y1],[ri,y1],[ri-.004,y1-.004],[ri-.004,y0+.004],[ri,y0]],n);
  mesh(ring(TR-.07,TR+.06,TOP-.1,TOP+.06),mats.toono,T);
  for(const y of [TOP-.06,TOP+.02])mesh(ring(TR+.059,TR+.066,y,y+.022),mats.toonoB,T);
  mesh(ring(TR-.078,TR-.07,TOP-.07,TOP+.03),mats.toonoB,T);
- const RI=.42;mesh(ring(RI-.045,RI+.045,TOP-.09,TOP-.01,48),mats.toono,T);mesh(ring(RI-.046,RI+.046,TOP-.06,TOP-.04,48),mats.toonoB,T);
- // spokes between the inner ring and the wheel
- for(let k=0;k<16;k++){const a=(k+.5)*TAU/16,r=(RI+.045+TR-.07)/2,b=box(TR-.07-RI-.045+.02,.05,.035,mats.toono,T,r*Math.sin(a),TOP-.05,r*Math.cos(a));b.rotation.y=a-Math.PI/2}
- // bent bars: each runs from wheel to wheel and rises to a low arch; the pairs stay clear of the chimney in the middle
- for(const o of [-.15,.15])for(const ax of [0,1]){const L=Math.sqrt((TR-.02)**2-o*o),pts=[];for(let i=0;i<=24;i++){const t=i/24,u=-L+2*L*t,h=TOP+.02+.2*Math.sin(Math.PI*t)**.8;pts.push(ax?new THREE.Vector3(o,h,u):new THREE.Vector3(u,h,o))}
-  const tb=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),40,.022,8);mesh(tb,mats.toono,T);
-  const bp=pts.slice(6,19).map(v=>v.clone().add(new THREE.Vector3(0,.019,0)));mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(bp),24,.008,6),mats.toonoB,T)}}
-for(const x of [-.42,.42]){mesh(new THREE.CylinderGeometry(.055,.06,TOP-.15,16),mats.bagana,ger,x,(TOP-.15)/2,-.02);mesh(lathe([[0,0],[.06,0],[.075,.03],[.085,.06],[0,.06]],16),mats.bagana,ger,x,TOP-.15,-.02);mesh(lathe([[0,0],[.1,0],[.1,.04],[.075,.07],[.065,.12],[0,.12]],16),mats.bagana,ger,x,0,-.02);for(const y of [.5,1.1,1.7,2.2])mesh(new THREE.TorusGeometry(.062,.012,6,16).rotateX(Math.PI/2),mats.bandB,ger,x,y,-.02);const kn=mesh(new THREE.TorusGeometry(.064,.014,6,20).rotateX(Math.PI/2),mats.khadag,ger,x,2.0,-.02);kn.scale.y=2.2;for(const o of [-.028,.028])mesh(scarf([[x+o,2.0,.05],[x+o*1.2,1.88,.075],[x+o*1.5,1.7,.07],[x+o*1.9,1.5,.078]],.065),mats.khadag,ger)}
+ // hub: a short thick ring with a blue band, open in the middle
+ const HR=.16,HY=TOP+.2;mesh(ring(HR-.04,HR,HY-.04,HY+.05,40),mats.toono,T);mesh(ring(HR-.001,HR+.006,HY-.01,HY+.015,40),mats.toonoB,T);
+ // spokes: each bends up from the wheel and flattens as it reaches the hub; a thin blue stripe runs along the top
+ for(let k=0;k<8;k++){const a=(k+.5)*TAU/8,sa=Math.sin(a),ca=Math.cos(a),pts=[],top=[];
+  const P0=[TR-.06,TOP-.02],P1=[.42,HY+.01],P2=[HR-.01,HY];
+  for(let i=0;i<=20;i++){const t=i/20,u=1-t,r=u*u*P0[0]+2*u*t*P1[0]+t*t*P2[0],y=u*u*P0[1]+2*u*t*P1[1]+t*t*P2[1];pts.push(new THREE.Vector3(r*sa,y,r*ca));top.push(new THREE.Vector3(r*sa,y+.024,r*ca))}
+  const sp=mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),32,.026,8),mats.toono,T);
+  mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(top.slice(3,18)),24,.008,6),mats.toonoB,T)}}
+for(const x of [-BX,BX]){mesh(new THREE.CylinderGeometry(.055,.06,TOP-.16,16),mats.bagana,ger,x,(TOP-.16)/2,-.02);mesh(lathe([[0,0],[.06,0],[.075,.03],[.085,.06],[0,.06]],16),mats.bagana,ger,x,TOP-.16,-.02);mesh(lathe([[0,0],[.1,0],[.1,.04],[.075,.07],[.065,.12],[0,.12]],16),mats.bagana,ger,x,0,-.02);for(const y of [.5,1.1,1.7,2.2])mesh(new THREE.TorusGeometry(.062,.012,6,16).rotateX(Math.PI/2),mats.bandB,ger,x,y,-.02);const kn=mesh(new THREE.TorusGeometry(.064,.014,6,20).rotateX(Math.PI/2),mats.khadag,ger,x,2.0,-.02);kn.scale.y=2.2;for(const o of [-.028,.028])mesh(scarf([[x+o,2.0,.05],[x+o*1.2,1.88,.075],[x+o*1.5,1.7,.07],[x+o*1.9,1.5,.078]],.065),mats.khadag,ger)}
 box(.95,.02,.85,mats.plate,ger,0,.03,.05);
 box(.6,.42,.48,mats.stove,ger,0,.25,.05);
 box(.64,.03,.52,mats.stove,ger,0,.475,.05);
@@ -586,8 +588,10 @@ for(const [w,h,x,y] of [[.28,.025,0,.3],[.28,.025,0,.14],[.025,.18,-.135,.22],[.
 box(.04,.015,.02,mats.silver,ger,.1,.22,.315);
 box(.24,.055,.012,mats.plate,ger,0,.08,.296);box(.05,.012,.02,mats.silver,ger,0,.08,.306);
 for(const x of [-.14,.14])mesh(new THREE.TorusGeometry(.1,.01,6,24).rotateX(Math.PI/2),mats.plate,ger,x,.493,.05);
-mesh(new THREE.CylinderGeometry(.065,.065,TOP+.75-.48,16),mats.stove,ger,0,.48+(TOP+.75-.48)/2,-.05);
-for(const y of [.52,1.3,2.05])mesh(new THREE.CylinderGeometry(.075,.075,.035,16),mats.stove,ger,0,y,-.05);
+// stovepipe: leaves the back of the stove through a short elbow, then rises straight up through a gap in the toono
+const PZ=-.3;mesh(new THREE.CylinderGeometry(.065,.065,TOP+.75-.3,16),mats.stove,ger,0,.3+(TOP+.75-.3)/2,PZ);
+mesh(new THREE.CylinderGeometry(.058,.058,.13,16).rotateX(Math.PI/2),mats.stove,ger,0,.36,-.235);
+for(const y of [.52,1.3,2.05])mesh(new THREE.CylinderGeometry(.075,.075,.035,16),mats.stove,ger,0,y,PZ);
 kettle(ger,.15,.49,.12,1,-.6);
 box(1.04,.12,.16,mats.frame,ger,0,.06,R+.07);
 for(const x of [-.5,.5])box(.1,1.5,.16,mats.frame,ger,x,.75,R+.07);
@@ -627,7 +631,7 @@ lampFlame.castShadow=false;lampL.castShadow=true;lampL.shadow.mapSize.set(256,25
  const blob=(w,d,deg,dist,y=.034)=>{const m=mesh(new THREE.PlaneGeometry(w,d).rotateX(-Math.PI/2),bm,ger,0,y,0);if(deg===null){m.position.x=dist[0];m.position.z=dist[1]}else radial(m,deg,dist);return m};
  blob(2.3,.85,180,2.5);blob(2.0,.85,null,[0,-1.02]);for(const d of [-105,105])blob(2.3,1.15,d,2.45);
  blob(.75,.5,-30,2.5);blob(.75,.7,-48,2.45);blob(1.15,.6,42,2.5);blob(.65,.65,22,2.5);blob(.65,.55,66,2.5);
- blob(.8,.7,null,[0,.05],.042);for(const x of [-.42,.42])blob(.3,.3,null,[x,-.02]);
+ blob(.8,.7,null,[0,.05],.042);for(const x of [-BX,BX])blob(.3,.3,null,[x,-.02]);
  const ringT=tex(512,512,(g,w,h)=>{const S=R+.7,gr=g.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop((R-.05)/S,'rgba(255,255,255,0)');gr.addColorStop((R+.15)/S,'rgba(255,255,255,.85)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,w,h)});ringT.colorSpace=THREE.NoColorSpace;
  mesh(new THREE.PlaneGeometry(2*(R+.7),2*(R+.7)).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0x000000,alphaMap:ringT,transparent:true,opacity:.45,depthWrite:false}),scene,0,.02,0)}
 
@@ -737,7 +741,7 @@ const smoke=(()=>{const N=90,sd=new Float32Array(N*4);for(let i=0;i<N;i++)sd.set
  const m=new THREE.Points(g,new THREE.ShaderMaterial({uniforms:smU,transparent:true,depthWrite:false,
   vertexShader:`attribute vec4 seed;uniform float time,scale,wind,amt;varying float vA,vR;
   void main(){float a=fract(time/7.+seed.x),k=1.-exp(-a*3.);
-   vec3 p=vec3(0.,${(TOP+.75).toFixed(3)},-.05)+vec3(wind*pow(a,1.4)*3.,k*2.2/(1.+wind*.4),wind*pow(a,1.4)*.8)+(seed.yzw-.5)*vec3(1.,.4,1.)*(.05+a*.9);
+   vec3 p=vec3(0.,${(TOP+.75).toFixed(3)},-.3)+vec3(wind*pow(a,1.4)*3.,k*2.2/(1.+wind*.4),wind*pow(a,1.4)*.8)+(seed.yzw-.5)*vec3(1.,.4,1.)*(.05+a*.9);
    vec4 mv=viewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;gl_PointSize=(.22+a*1.3)*scale/max(.2,-mv.z);
    vA=amt*smoothstep(0.,.06,a)*(1.-a)*(1.-a)*.32;vR=seed.y*6.28;}`,
   fragmentShader:`uniform float light;varying float vA,vR;void main(){vec2 q=gl_PointCoord-.5;float d=length(q);if(d>.5)discard;
@@ -804,7 +808,7 @@ const PINS=[
  [{k:'khana',l:'Хана · lattice wall',p:ring(-1.05,1.15,R-.03)},{k:'cloth',l:'Wall cloth',p:ring(-1.3,.7,R+.04)}],
  [{k:'uni',l:'Унь · roof pole',p:uniPt(.5)},{k:'tie',l:'Tied to the khana',p:uniPt(.02)},{k:'slot',l:'Slots into the toono',p:uniPt(.97)}],
  [{k:'toono',l:'Тооно · crown',p:ring(-2.2,TOP,TR+.03)},{k:'orkh',l:'Өрх · felt flap',p:ring(Math.PI,TOP+.05,TR+.15)}],
- [{k:'bagana',l:'Багана · pillar',p:pv(-.42,1.2,-.02)},{k:'bagana',l:'',p:pv(.42,1.2,-.02)},{k:'stove',l:'Гал голомт · stove',p:pv(0,.42,.3)},{k:'chimney',l:'Chimney',p:pv(0,2.2,-.05)}],
+ [{k:'bagana',l:'Багана · pillar',p:pv(-BX,1.2,-.02)},{k:'bagana',l:'',p:pv(BX,1.2,-.02)},{k:'stove',l:'Гал голомт · stove',p:pv(0,.42,.3)},{k:'chimney',l:'Chimney',p:pv(0,2.2,-.3)}],
  [{k:'khoimor',l:'Хоймор · place of honour',p:pv(0,.1,-1.75)},{k:'chests',l:'Авдар · chests',p:pv(.48,.38,-2.28)},{k:'altar',l:'Altar',p:pv(0,1.1,-2.55)},{k:'khadag',l:'Хадаг · khadag',p:pv(-.7,.45,-2.28)}],
  [{k:'saddle',l:'Эмээл · saddle',p:pv(-1.25,.66,2.17)},{k:'airag',l:'Хөхүүр · khökhüür',p:pv(-1.82,.75,1.64)}],
  [{k:'cupboard',l:'Cupboard',p:pv(1.71,.55,1.9)},{k:'kettle',l:'Kettle',p:pv(1.91,1.22,1.71)},{k:'barrel',l:'Water barrel',p:pv(.94,.5,2.32)}],
